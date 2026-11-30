@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   ButtonLink,
   Card,
@@ -13,7 +14,7 @@ import {
 } from "@untold/ui";
 import { cardPreview, hero, journey, promises } from "@/copy/haunted";
 
-export function Hero() {
+export function Hero({ signedIn = false }: { signedIn?: boolean }) {
   return (
     <Section className="pt-12 sm:pt-20">
       <Container className="grid items-center gap-12 lg:grid-cols-2">
@@ -25,9 +26,12 @@ export function Hero() {
           <Text size="lead" tone="muted">
             {hero.lead}
           </Text>
-          <div>
-            <ButtonLink href="#journey" size="lg">
-              {hero.cta}
+          <div className="flex flex-wrap items-center gap-3">
+            <ButtonLink href={signedIn ? "/app" : "/sign-in"} linkComponent={Link} size="lg">
+              {signedIn ? hero.ctaSignedIn : hero.cta}
+            </ButtonLink>
+            <ButtonLink href="#journey" variant="secondary" size="lg">
+              {hero.secondaryCta}
             </ButtonLink>
           </div>
         </Stack>

@@ -5,6 +5,7 @@ Plain SQL migrations in `migrations/`, applied in filename order. Each migration
 | File | Purpose |
 |---|---|
 | `0001_profiles.sql` | `public.profiles`, signup trigger, RLS, privileges |
+| `0002_profile_onboarding.sql` | `introduction`, `interests` (max 12, slug-shaped, distinct), `onboarded_at`; `authenticated` may update only those and `display_name` on its own row |
 
 ## Design of `profiles`
 - `user_id` is the primary key and a foreign key to `auth.users(id)` with `ON DELETE CASCADE`. Ownership never changes (enforced by column privileges and a trigger, including for `service_role`).

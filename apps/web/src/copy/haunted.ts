@@ -10,13 +10,21 @@ export const brand = {
 export const nav = [
   { href: "/", label: "The mirror" },
   { href: "/#journey", label: "The journey" },
+  { href: "/sign-in", label: "Sign in" },
+] as const;
+
+export const navSignedIn = [
+  { href: "/", label: "The mirror" },
+  { href: "/app", label: "Your reflection" },
 ] as const;
 
 export const hero = {
   eyebrow: "The Haunted Mirror",
   title: "Step in front of the mirror.",
   lead: "Your AI assistants have been quietly learning who you are. Bring what they know into the light, correct what they got wrong, and keep what feels true.",
-  cta: "See how the mirror works",
+  cta: "Enter the mirror",
+  ctaSignedIn: "Return to your reflection",
+  secondaryCta: "See how the mirror works",
   mirrorCaption: "Nothing is reflected yet. Your reflection begins when you do.",
 } as const;
 
@@ -65,4 +73,67 @@ export const cardPreview = {
   lead: "Text, stats and layout are drawn from the traits you confirmed. Artwork is optional and chosen by you.",
   emptyTitle: "No card yet",
   emptyText: "Your card appears here once you have reviewed your reflection.",
+} as const;
+
+export const authCopy = {
+  "sign-in": {
+    title: "Welcome back to the mirror",
+    lead: "Sign in to continue where you left off.",
+    submit: "Sign in",
+    pending: "Opening the mirror",
+    switchPrompt: "New here?",
+    switchAction: "Create an account",
+  },
+  "sign-up": {
+    title: "Begin your reflection",
+    lead: "An email and a password are all the mirror needs. Everything you add later stays private until you say otherwise.",
+    submit: "Create account",
+    pending: "Creating your account",
+    switchPrompt: "Already have an account?",
+    switchAction: "Sign in",
+  },
+  confirmation: {
+    title: "Check your email",
+    text: "Open the link inside to confirm your address, then sign in.",
+  },
+} as const;
+
+export const onboarding = {
+  eyebrow: "Approach the mirror",
+  steps: [
+    {
+      key: "name",
+      label: "Name",
+      title: "What shall the mirror call you?",
+      lead: "A name or nickname is enough. It appears only to you until you choose to publish something.",
+    },
+    {
+      key: "intro",
+      label: "Words",
+      title: "Say a few words about yourself.",
+      lead: "Optional. One line, in your own voice. The mirror will not treat it as proof of anything.",
+    },
+    {
+      key: "interests",
+      label: "Interests",
+      title: "What draws your attention?",
+      lead: "Pick up to 12 to give the mirror somewhere to begin. You can change them any time.",
+    },
+    {
+      key: "review",
+      label: "Review",
+      title: "This is what the mirror holds so far.",
+      lead: "Check it over. Nothing here is public, and you can edit it later.",
+    },
+  ],
+} as const;
+
+export const summon = {
+  eyebrow: "Summon",
+  title: "Whom shall the mirror ask?",
+  lead: "Choose the assistant that knows you best. You will copy a prompt into it yourself. UNTOLD never connects to your accounts.",
+  promptEyebrow: "Your prompt",
+  promptLead:
+    "Copy this into a new conversation with the assistant. It asks only for what the assistant can really see, and for honest gaps instead of guesses.",
+  next: "When the assistant answers, keep that answer. Bringing it back to the mirror is the next chapter of the journey and is not available yet.",
 } as const;

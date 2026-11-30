@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { SiteShell } from "@/components/SiteShell";
 import { brand } from "@/copy/haunted";
+import { isSignedIn } from "@/lib/auth/session";
 import "./globals.css";
 
 const display = localFont({
@@ -27,11 +28,12 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#0a1020", colorScheme: "dark" };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const signedIn = await isSignedIn();
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body>
-        <SiteShell>{children}</SiteShell>
+        <SiteShell signedIn={signedIn}>{children}</SiteShell>
       </body>
     </html>
   );

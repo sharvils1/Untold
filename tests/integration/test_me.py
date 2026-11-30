@@ -62,7 +62,10 @@ def test_owner_retrieves_their_profile(make_stack):
     r = s.client.get("/api/me", headers=bearer(token_for(A)))
     assert r.status_code == 200
     body = r.json()
-    assert set(body) == {"user_id", "display_name", "created_at", "updated_at"}
+    assert set(body) == {
+        "user_id", "display_name", "introduction", "interests", "onboarded_at",
+        "created_at", "updated_at",
+    }  # fmt: skip
     assert body["user_id"] == str(A) and body["display_name"] == "Ada"
     created, updated = s.admin.execute(
         "select created_at, updated_at from public.profiles where user_id=%s", [A]

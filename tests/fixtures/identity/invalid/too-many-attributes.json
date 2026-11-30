@@ -1,0 +1,986 @@
+{
+  "schema_version": "1.0",
+  "source": {
+    "provider": "claude",
+    "generated_at": "2026-01-01T12:00:00Z",
+    "extraction_id": "5b0c1f64-8a3e-4c1d-9a55-0d3f1c2b7e10"
+  },
+  "attributes": [
+    {
+      "id": "fixture-0",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-1",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-2",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-3",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-4",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-5",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-6",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-7",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-8",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-9",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-10",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-11",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-12",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-13",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-14",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-15",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-16",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-17",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-18",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-19",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-20",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-21",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-22",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-23",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-24",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-25",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-26",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-27",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-28",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-29",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-30",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-31",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-32",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-33",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-34",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-35",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-36",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-37",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-38",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-39",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-40",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-41",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-42",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-43",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-44",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-45",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-46",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-47",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-48",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-49",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-50",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-51",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-52",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-53",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-54",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-55",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-56",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-57",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-58",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-59",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-60",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    }
+  ]
+}

@@ -13,6 +13,13 @@ A running web + API skeleton where a user can sign up, sign in, sign out, and re
 7. The system SHALL expose `GET /api/health` returning 200 without auth and without any secret values.
 8. The system SHALL load configuration from env and fail fast at startup naming any missing variable (not its value).
 
+9. WHEN a visitor without a session requests any `/app` route THEN the web app SHALL redirect to `/sign-in?next=<path>` (same-origin relative paths only) and SHALL NOT render protected content.
+10. WHEN a signed-in user opens `/sign-in` or `/sign-up` THEN the web app SHALL redirect to `/app`.
+11. IF sign-up requires email confirmation (no session returned) THEN the UI SHALL say so honestly and SHALL NOT behave as if signed in.
+12. WHEN the API is unreachable or rejects the session THEN the `/app` area SHALL show an explicit error or sign-in prompt, never an empty or invented profile.
+13. WHEN a signed-in user without `onboarded_at` opens `/app` THEN the web app SHALL send them to `/app/onboarding`.
+14. WHEN the user saves onboarding THEN the API SHALL store `display_name` (1-40 chars, required), `introduction` (optional, 1-280 chars, single line), and `interests` (0-12 distinct ids from the server catalog) on the caller's own profile only, and SHALL set `onboarded_at` once. A request carrying a user id or any other field SHALL be rejected (422).
+15. The browser SHALL hold only `NEXT_PUBLIC_SUPABASE_URL` and the anon key. The service-role key SHALL never be read by `apps/web`. Calls to the API SHALL be made server-side (Server Components and Server Actions) with the user's access token.
 ## Acceptance criteria
 - Sign up, sign in, sign out work against a real Supabase project (or local Supabase), demonstrated manually and by an E2E test.
 - Protected route with no/expired/forged token returns 401.

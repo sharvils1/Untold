@@ -3,7 +3,8 @@
 ## API
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/api/extraction/prompt?provider=chatgpt` | returns prompt text + `schema_version` |
+| GET | `/api/extraction/providers` | provider catalog `{id, label, summary}` (chatgpt, claude, gemini, generic_json) |
+| GET | `/api/extraction/prompt?provider=chatgpt` | requires an onboarded profile (409 `onboarding_required` otherwise). Returns `{provider, provider_label, extraction_id, schema_version, issued_at, prompt, includes}`. `extraction_id` is a fresh UUID per request and is stateless until task 3.3 stores it with the submission. `includes` lists which profile fields were placed in the prompt so the UI can show them |
 | POST | `/api/extraction/submissions` | body `{provider, raw_text}`; returns `{submission_id, attributes_valid, rejected[], warnings[]}` |
 | GET | `/api/extraction/submissions` | own submissions (no raw text) |
 | DELETE | `/api/extraction/submissions/{id}` | owner only |

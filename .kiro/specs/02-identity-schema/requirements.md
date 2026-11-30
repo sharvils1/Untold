@@ -5,7 +5,7 @@ One canonical, versioned schema for identity data that extraction, reconciliatio
 
 ## Requirements
 1. The system SHALL define `identity.schema.json` (JSON Schema 2020-12) in `packages/identity-schema` with a `schema_version`.
-2. An **Identity Document** SHALL contain `schema_version`, `source` (provider, generated_at), and `attributes[]`.
+2. An **Identity Document** SHALL contain `schema_version`, `source` (`provider`, `generated_at`, `extraction_id`, optional `chunk {index, total}` for output split across messages), optional `unknowns[]` (strings, max 20, each max 200 chars: topics the assistant could not determine, kept instead of guessed), and `attributes[]`. `provider` is one of `chatgpt`, `claude`, `gemini`, `generic_json`. Evidence `kind` separates explicit facts (`quote`, `observation`) from `inference`.
 3. Each **Attribute** SHALL have: `id`, `category`, `label`, `value`, `evidence[]`, `confidence` (0..1), `status` (`proposed|confirmed|edited|rejected`), `visibility` (`private|connections|public`).
 4. `category` SHALL be one of: `interest`, `value`, `strength`, `communication_style`, `creative_expression`, `goal`, `personality_trait`, `archetype`, `custom`.
 5. Each **Evidence** item SHALL have `provider`, `kind` (`quote|observation|inference`) and `text` (max 500 chars).

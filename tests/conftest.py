@@ -8,7 +8,7 @@ import os
 
 import dbutil
 import pytest
-from dbutil import TempPostgres, apply_migration, apply_shim
+from dbutil import MIGRATIONS, TempPostgres, apply_migration, apply_shim
 
 
 @pytest.fixture(scope="session")
@@ -33,7 +33,8 @@ def profiles_template(pg_server):
     name = pg_server.create_database()
     with pg_server.connect(name) as c:
         apply_shim(c)
-        apply_migration(c)
+        for path in sorted(MIGRATIONS.glob("*.sql")):  # every migration, in filename order
+            apply_migration(c, path.name)
     return name
 
 

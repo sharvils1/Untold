@@ -20,3 +20,4 @@ export {
   type NavItem,
   type ResponsiveNavProps,
 } from "./shell";
+export { PromptCopyBlock, type PromptCopyBlockProps } from "./prompt-copy-block";

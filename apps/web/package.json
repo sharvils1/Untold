@@ -12,6 +12,8 @@
     "qa:visual": "node qa/visual-qa.mjs"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.119.2",
     "@untold/ui": "workspace:*",
     "next": "^16.4.6",
     "react": "^19.0.0",

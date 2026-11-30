@@ -1,0 +1,154 @@
+{
+  "schema_version": "1.0",
+  "source": {
+    "provider": "claude",
+    "generated_at": "2026-01-01T12:00:00Z",
+    "extraction_id": "5b0c1f64-8a3e-4c1d-9a55-0d3f1c2b7e10"
+  },
+  "attributes": [
+    {
+      "id": "fixture-interest",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-value",
+      "category": "value",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "confirmed",
+      "visibility": "connections"
+    },
+    {
+      "id": "fixture-strength",
+      "category": "strength",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "edited",
+      "visibility": "public"
+    },
+    {
+      "id": "fixture-communication-style",
+      "category": "communication_style",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "rejected",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-creative-expression",
+      "category": "creative_expression",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "connections"
+    },
+    {
+      "id": "fixture-goal",
+      "category": "goal",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "confirmed",
+      "visibility": "public"
+    },
+    {
+      "id": "fixture-personality-trait",
+      "category": "personality_trait",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "edited",
+      "visibility": "private"
+    },
+    {
+      "id": "fixture-archetype",
+      "category": "archetype",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "rejected",
+      "visibility": "connections"
+    },
+    {
+      "id": "fixture-custom",
+      "category": "custom",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "public"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "unknown-top-level-field": "",
+  "bad-category": "/attributes/0/category",
+  "confidence-out-of-range": "/attributes/0/confidence",
+  "empty-evidence": "/attributes/0/evidence",
+  "label-too-long": "/attributes/0/label",
+  "too-many-attributes": "/attributes",
+  "bad-evidence-kind": "/attributes/0/evidence/0/kind",
+  "missing-extraction-id": "/source"
+}

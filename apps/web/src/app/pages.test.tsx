@@ -1,8 +1,13 @@
-import { render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 vi.mock("next/font/local", () => ({ default: () => ({ variable: "" }) }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useRouter: () => ({ replace: vi.fn(), refresh: vi.fn() }),
+}));
+const signedIn = vi.hoisted(() => ({ value: false }));
+vi.mock("@/lib/auth/session", () => ({ isSignedIn: async () => signedIn.value }));
 
 import { journey } from "@/copy/haunted";
 import { SiteShell } from "@/components/SiteShell";
@@ -21,14 +26,14 @@ function expectNoSkippedLevels(levels: number[]) {
 }
 
 describe("landing page", () => {
-  it("never skips a heading level and nests the card empty state under its section", () => {
-    render(<HomePage />);
+  it("never skips a heading level and nests the card empty state under its section", async () => {
+    render(await HomePage());
     expectNoSkippedLevels(headingLevels());
     expect(screen.getByRole("heading", { name: "No card yet", level: 3 })).toBeInTheDocument();
   });
 
-  it("has exactly one h1 and the journey as an ordered list of every step", () => {
-    render(<HomePage />);
+  it("has exactly one h1 and the journey as an ordered list of every step", async () => {
+    render(await HomePage());
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     const items = within(screen.getByRole("region", { name: /seven steps/i })).getAllByRole(
       "listitem",
@@ -36,18 +41,30 @@ describe("landing page", () => {
     expect(items).toHaveLength(journey.steps.length);
   });
 
-  it("only offers a call to action that works (in-page anchor, no unbuilt routes)", () => {
-    render(<HomePage />);
-    const cta = screen.getByRole("link", { name: /see how the mirror works/i });
-    expect(cta).toHaveAttribute("href", "#journey");
+  it("leads visitors to sign-in, and signed-in users back to their reflection", async () => {
+    render(await HomePage());
+    expect(screen.getByRole("link", { name: "Enter the mirror" })).toHaveAttribute(
+      "href",
+      "/sign-in",
+    );
+    expect(screen.getByRole("link", { name: /see how the mirror works/i })).toHaveAttribute(
+      "href",
+      "#journey",
+    );
     expect(document.getElementById("journey")).not.toBeNull();
-    for (const link of screen.getAllByRole("link")) {
-      expect(link.getAttribute("href")).not.toMatch(/sign-in|sign-up|\/app/);
-    }
+    cleanup();
+    signedIn.value = true;
+    render(await HomePage());
+    expect(screen.getByRole("link", { name: "Return to your reflection" })).toHaveAttribute(
+      "href",
+      "/app",
+    );
+    expect(screen.queryByRole("link", { name: "Enter the mirror" })).toBeNull();
+    signedIn.value = false;
   });
 
-  it("shows an honest empty state instead of a fabricated identity card", () => {
-    render(<HomePage />);
+  it("shows an honest empty state instead of a fabricated identity card", async () => {
+    render(await HomePage());
     const card = screen.getByRole("article", { name: /identity card placeholder/i });
     expect(within(card).getByText("No card yet")).toBeInTheDocument();
   });
@@ -68,12 +85,9 @@ describe("site shell", () => {
 });
 
 describe("design reference and not-found", () => {
-  it("is not linked from the public navigation or footer", () => {
-    render(
-      <SiteShell>
-        <HomePage />
-      </SiteShell>,
-    );
+  it("is not linked from the public navigation or footer", async () => {
+    const home = await HomePage();
+    render(<SiteShell>{home}</SiteShell>);
     for (const link of screen.getAllByRole("link", { hidden: true })) {
       expect(link.getAttribute("href")).not.toMatch(/design/);
     }

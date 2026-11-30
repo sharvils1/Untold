@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "source": {
+    "provider": "claude",
+    "generated_at": "2026-01-01T12:00:00Z",
+    "extraction_id": "5b0c1f64-8a3e-4c1d-9a55-0d3f1c2b7e10"
+  },
+  "attributes": [
+    {
+      "id": "fixture-trait",
+      "category": "interest",
+      "label": "Fixture trait",
+      "value": "Synthetic value for tests.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic fixture evidence."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    }
+  ]
+}

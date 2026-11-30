@@ -17,6 +17,7 @@ dev = [
   "pytest>=8",
   "hypothesis>=6.100",
   "ruff>=0.8",
+  "jsonschema>=4.26.0",
 ]
 
 [tool.uv]
@@ -37,4 +38,5 @@ extend-exclude = [".venv"]
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.per-file-ignores]
+"app/extraction/prompt.py" = ["E501"]  # prompt prose is one paragraph per line
 "../../tests/**" = ["E501"]  # long inline SQL strings in tests

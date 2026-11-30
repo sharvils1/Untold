@@ -1,0 +1,87 @@
+"""Start the local end-to-end stack for Playwright and keep it running until killed.
+
+    cd services/api && uv run python ../../tests/e2e/stack.py
+
+Starts, all on 127.0.0.1:
+  - a throwaway PostgreSQL with the Supabase shim and every migration (NOT Supabase),
+  - the fake Supabase Auth double (tests/e2e/fake_supabase_auth.py, port 54421),
+  - the real UNTOLD API under uvicorn (port 8010), pointed at them.
+Prints READY when everything answers. Never uses real credentials.
+"""
+
+import os
+import sys
+import threading
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / "tests"), str(ROOT / "tests" / "e2e"), str(ROOT / "services" / "api")]
+
+AUTH_PORT = int(os.environ.get("E2E_AUTH_PORT", "54421"))
+API_PORT = int(os.environ.get("E2E_API_PORT", "8010"))
+
+
+def main() -> None:
+    import dbutil
+    import httpx
+    import uvicorn
+    from fake_supabase_auth import create_fake_auth
+
+    bin_dir = dbutil.find_pg_bin()
+    if bin_dir is None:
+        sys.exit("PostgreSQL binaries not found (set PG_BIN)")
+    pg = dbutil.TempPostgres(bin_dir)
+    pg.start()
+    try:
+        name = pg.create_database()
+        with pg.connect(name) as conn:
+            dbutil.apply_shim(conn)
+            for path in sorted(dbutil.MIGRATIONS.glob("*.sql")):
+                dbutil.apply_migration(conn, path.name)
+        admin_dsn = f"postgresql://postgres:{pg._password}@127.0.0.1:{pg.port}/{name}"  # noqa: SLF001
+        auth_url = f"http://127.0.0.1:{AUTH_PORT}"
+
+        os.environ.update(
+            {
+                "APP_ENV": "test",
+                "SUPABASE_URL": auth_url,
+                "SUPABASE_AUTH_MODE": "jwks",
+                "DATABASE_URL": pg.app_url(name),
+            }
+        )
+        from app.main import create_app
+
+        servers = [
+            uvicorn.Server(
+                uvicorn.Config(
+                    create_fake_auth(auth_url, admin_dsn),
+                    host="127.0.0.1",
+                    port=AUTH_PORT,
+                    log_level="warning",
+                )  # fmt: skip
+            ),
+            uvicorn.Server(
+                uvicorn.Config(create_app(), host="127.0.0.1", port=API_PORT, log_level="warning")
+            ),
+        ]
+        for s in servers:
+            threading.Thread(target=s.run, daemon=True).start()
+        for url in (f"{auth_url}/_test/health", f"http://127.0.0.1:{API_PORT}/api/health"):
+            for _ in range(100):
+                try:
+                    if httpx.get(url, timeout=1).status_code == 200:
+                        break
+                except httpx.HTTPError:
+                    time.sleep(0.1)
+            else:
+                sys.exit(f"{url} did not come up")
+        print("READY", flush=True)
+        while True:
+            time.sleep(3600)
+    finally:
+        pg.stop()
+
+
+if __name__ == "__main__":
+    main()
