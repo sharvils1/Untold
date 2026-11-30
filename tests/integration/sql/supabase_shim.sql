@@ -29,6 +29,8 @@ begin
 end
 $$;
 grant authenticated to app_login;
+-- Public profile reads (spec 09) run as anon: no table privileges, only allowlisted functions.
+grant anon to app_login;
 
 create schema if not exists auth;
 grant usage on schema auth to anon, authenticated, service_role;

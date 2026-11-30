@@ -13,6 +13,8 @@ from app.health import router as health_router
 from app.identity.routes import router as identity_router
 from app.imagegen.routes import avatars as avatars_router
 from app.imagegen.routes import router as ai_router
+from app.profiles.publication_routes import public as public_profiles_router
+from app.profiles.publication_routes import router as publication_router
 from app.profiles.routes import router as profiles_router
 from app.reconciliation.routes import router as reconciliation_router
 from app.review.routes import router as review_router
@@ -42,6 +44,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     register_error_handlers(app)
     app.include_router(health_router)
     app.include_router(profiles_router)
+    app.include_router(publication_router)
+    app.include_router(public_profiles_router)
     app.include_router(extraction_router)
     app.include_router(review_router)
     app.include_router(reconciliation_router)

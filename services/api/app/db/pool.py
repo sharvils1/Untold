@@ -25,6 +25,8 @@ log = logging.getLogger("app.db")
 
 # The only database role request handling may assume. A fixed constant: never derived from input.
 AUTHENTICATED_ROLE = "authenticated"
+# The role for public reads: no table privileges, only the allowlisted public functions.
+PUBLIC_ROLE = "anon"
 
 _UNAVAILABLE = (psycopg.OperationalError, PoolTimeout, PoolClosed)
 
@@ -86,5 +88,24 @@ class Database:
                     yield conn
         except _UNAVAILABLE as e:
             # Log the exception class only: messages can echo host, port and user names.
+            log.error("database unavailable (%s)", type(e).__name__)
+            raise DatabaseUnavailable(type(e).__name__) from None
+
+    @contextmanager
+    def public_session(self) -> Iterator[psycopg.Connection]:
+        """One read-only transaction as `anon`, with no user claims. Used only for public reads;
+        `anon` can execute the allowlisted public functions and nothing else."""
+        try:
+            with self._pool.connection() as conn:
+                with conn.transaction():
+                    conn.execute(sql.SQL("set local role {}").format(sql.Identifier(PUBLIC_ROLE)))
+                    conn.execute(
+                        "select set_config('request.jwt.claims', '', true),"
+                        " set_config('statement_timeout', %s, true),"
+                        " set_config('transaction_read_only', 'on', true)",
+                        [str(self._statement_timeout_ms)],
+                    )
+                    yield conn
+        except _UNAVAILABLE as e:
             log.error("database unavailable (%s)", type(e).__name__)
             raise DatabaseUnavailable(type(e).__name__) from None
