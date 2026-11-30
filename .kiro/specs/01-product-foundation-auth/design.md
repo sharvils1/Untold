@@ -4,7 +4,7 @@
 - `apps/web`: Next.js App Router, Tailwind, `@supabase/ssr` for session cookies. Routes: `/`, `/sign-in`, `/app` (guarded by middleware).
 - `services/api/app/auth`: dependency `current_user()` verifying the Supabase JWT. Decision (task 1.3): asymmetric JWKS verification by default (ES256; RS256 only if configured), legacy HS256 only behind `SUPABASE_AUTH_MODE=hs256`. Algorithms come from configuration, never from the token header; failures are closed (401 invalid, 503 unavailable). Returns `AuthUser(user_id, email)`. See `docs/kiro-usage/supabase-auth-connection.md`.
 - `services/api/app/config.py`: Pydantic `Settings` reading env; startup validation.
-- `packages/ui/tokens`: initial Haunted tokens from `design-system.md`.
+- `packages/ui/src/styles/tokens.css`: Haunted tokens (single source, contrast-tested); shared components in `packages/ui/src`. Consumed by `apps/web` as TypeScript source via `transpilePackages`. Task 1.6 adopted the midnight navy / deep purple / antique gold / burnt orange palette.
 
 ## Data (`database/migrations/0001_profiles.sql`)
 `profiles(user_id uuid pk references auth.users on delete cascade, display_name text null (1-40 chars, validated), created_at, updated_at)`. RLS: `authenticated` can select its own row and update only `display_name` of its own row; no insert or delete; `anon` has no access; `service_role` is separate and cannot change `user_id` or `created_at`. A SECURITY DEFINER trigger creates the row on `auth.users` insert from the approved metadata field only. `handle` is added by spec 09 (migration 0009). Details: `database/README.md`.

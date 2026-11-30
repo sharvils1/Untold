@@ -11,6 +11,7 @@ Status key: **Verified** = executed and observed. **Configured** = file exists, 
 | Hooks (3 in `.kiro/hooks`) | Configured | Files written in the Kiro hook format. Not yet triggered in the IDE. |
 | Custom agents (4 in `.kiro/agents`) | Configured | Written in the Kiro CLI agent format. Not yet launched. |
 | Kiro Powers | Not done | None installed. Candidate: a Supabase power, to evaluate when spec 01 reaches the database tasks. |
+| Frontend foundation (task 1.6) | Verified (build, unit/component tests), not viewed in a browser | `task-1.6-evidence.md`: 45 web/ui tests, production build, HTTP smoke test. |
 | OpenAI image model access | Not done | Blocked on API key. See `openai-model-verification.md`. |
 
 ## Reproduce the verified items

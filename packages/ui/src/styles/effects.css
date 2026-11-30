@@ -1,0 +1,91 @@
+/*
+ * Atmospheric effects. All are decorative, CSS-only and disabled under
+ * prefers-reduced-motion. UI transitions stay at or below 400ms; the mirror
+ * reveal may run up to 1.5s.
+ */
+
+@keyframes untold-fog-drift {
+  0% {
+    transform: translate3d(-4%, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(4%, -2%, 0) scale(1.06);
+  }
+  100% {
+    transform: translate3d(-4%, 0, 0) scale(1);
+  }
+}
+
+@keyframes untold-mirror-glint {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes untold-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes untold-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.untold-fog {
+  background:
+    radial-gradient(
+      60% 50% at 20% 30%,
+      color-mix(in srgb, var(--purple) 55%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 45% at 80% 70%,
+      color-mix(in srgb, var(--accent-2) 14%, transparent),
+      transparent 70%
+    );
+  animation: untold-fog-drift 28s ease-in-out infinite;
+}
+
+.untold-glint {
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    color-mix(in srgb, var(--accent) 22%, transparent) 48%,
+    transparent 62%
+  );
+  animation: untold-mirror-glint 7s ease-in-out infinite;
+}
+
+.untold-rise {
+  animation: untold-rise var(--duration-reveal) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.untold-spin {
+  animation: untold-spin 1.1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .untold-fog,
+  .untold-glint,
+  .untold-rise {
+    animation: none;
+  }
+  .untold-glint {
+    opacity: 0.45;
+  }
+  .untold-spin {
+    animation-duration: 4s;
+  }
+}

@@ -14,16 +14,19 @@ fileMatchPattern: "{apps/web/**,packages/ui/**,packages/card-renderer/**}"
 ## Tokens (defined in `packages/ui/tokens`, consumed via Tailwind theme)
 | Token | Launch (Haunted) value |
 |---|---|
-| `--bg` | near-black violet `#0B0713` |
-| `--surface` | `#161022` |
-| `--text` | `#F2ECFA` |
-| `--muted` | `#A89BC0` |
-| `--accent` | ectoplasm green `#7CFFB2` |
-| `--accent-2` | ember orange `#FF8A3D` |
-| `--danger` | `#FF5D73` |
+| `--bg` | midnight navy `#0A1020` (`--bg-deep` `#060A15`) |
+| `--surface` | navy `#111A33`; `--surface-raised` deep purple `#1B1538` |
+| `--text` | parchment `#F3EEE2` |
+| `--muted` | `#AAA6C4` |
+| `--accent` | antique gold `#C9A45C` (`--accent-strong` `#DDBB75`, `--on-accent` `#0A1020`) |
+| `--accent-2` | burnt orange `#E0702A` |
+| `--purple` / `--purple-soft` | `#3B2475` / `#8F78D6` (atmosphere, decoration only) |
+| `--border` / `--border-strong` | `#3A3566` (decorative) / `#7B70B8` (control outlines, at least 3:1) |
+| `--danger` | `#FF7088` |
 | Radius | 12px cards, 999px pills |
-| Display font | serif display for headings; sans (Inter) for body |
+| Display font | Fraunces (serif) for headings; Inter for body |
 
+Source of truth: `packages/ui/src/styles/tokens.css`. `tokens.test.ts` fails if any text/background pair drops below 4.5:1, or if components contain a hard-coded colour.
 Verify contrast of every text/background pair before shipping a token change.
 
 ## Components (build only when a spec task needs them)

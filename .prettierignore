@@ -1,0 +1,13 @@
+pnpm-lock.yaml
+.next
+node_modules
+.venv
+services
+.kiro
+docs
+database
+tests
+tools
+.hypothesis
+next-env.d.ts
+README.md

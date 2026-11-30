@@ -1,0 +1,29 @@
+@import "tailwindcss";
+@import "@untold/ui/tokens.css";
+@import "@untold/ui/effects.css";
+
+/* Tailwind must scan the shared UI package for class names. */
+@source "../../../../packages/ui/src";
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--bg);
+  }
+  body {
+    background:
+      radial-gradient(
+        120% 60% at 50% -10%,
+        color-mix(in srgb, var(--purple) 45%, transparent),
+        transparent 70%
+      ),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}
