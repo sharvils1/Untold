@@ -188,3 +188,35 @@ export const reviewCopy = {
     text: "The assistant did not report anything it could support. That is a valid answer.",
   },
 } as const;
+
+export const reconcileCopy = {
+  eyebrow: "Compare",
+  title: "Where your assistants agree and differ",
+  lead: "The mirror lines up what each assistant said. It does not pick winners and it does not fill gaps. Your decisions are saved here and publish nothing.",
+  sections: {
+    contradiction: {
+      title: "Conflicts",
+      lead: "These statements cannot both be true. Choose one, keep several, write your own, or leave it for later.",
+    },
+    variation: {
+      title: "Described differently",
+      lead: "The assistants describe this in different ways that do not rule each other out. Keep one, or keep them together.",
+    },
+    agreement: {
+      title: "Agreement",
+      lead: "More than one source says the same thing. Agreement is a stronger hint, not proof.",
+    },
+    unique: {
+      title: "Mentioned by one source",
+      lead: "Only one source said this. Others staying quiet is not disagreement.",
+    },
+  },
+  empty: {
+    title: "Nothing to compare yet",
+    text: "Bring back a reply from an assistant first. The mirror will not invent anything to compare.",
+  },
+  singleSource: {
+    title: "One source so far",
+    text: "Agreement needs a second perspective. Bring back a reply from another assistant to see where they meet.",
+  },
+} as const;

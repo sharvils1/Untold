@@ -83,3 +83,8 @@ def decide(
         updated = repository.get(conn, discovery_id)
     assert updated is not None
     return updated
+
+
+def clean_text(text: str | None, label: str, max_len: int) -> str:
+    """One line of plain text, bounded, with no credential. Shared with reconciliation edits."""
+    return _clean(text, label, max_len)

@@ -31,3 +31,11 @@ export type DeleteActionResult =
       code: "unauthenticated" | "not_found" | "unavailable" | "error";
       message: string;
     };
+
+export type ReconActionResult =
+  | { ok: true; status?: "created" | "unchanged" }
+  | {
+      ok: false;
+      code: "unauthenticated" | "stale" | "invalid" | "not_found" | "unavailable" | "error";
+      message: string;
+    };

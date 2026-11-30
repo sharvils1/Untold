@@ -39,6 +39,13 @@ export default async function ReviewIndex() {
               Your discoveries
             </Heading>
           </Stack>
+          {imports.length > 0 ? (
+            <div>
+              <ButtonLink href="/app/reconcile" linkComponent={Link} variant="secondary">
+                Compare your assistants
+              </ButtonLink>
+            </div>
+          ) : null}
           {imports.length === 0 ? (
             <EmptyState
               title="Nothing has been brought back yet"

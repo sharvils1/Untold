@@ -18,6 +18,10 @@ import type {
   ProfileInput,
   PromptResult,
   Provider,
+  ReconDecisionInput,
+  ReconGroup,
+  ReconRunResult,
+  ReconciliationView,
 } from "./types";
 
 export class ApiError extends Error {
@@ -93,6 +97,14 @@ export const api = {
   deleteImport: (extractionId: string) =>
     request<DeleteResult>(`/api/extraction/imports/${encodeURIComponent(extractionId)}`, {
       method: "DELETE",
+    }),
+  getReconciliation: () => request<ReconciliationView>("/api/reconciliation/latest"),
+  createReconciliationRun: () =>
+    request<ReconRunResult>("/api/reconciliation/runs", { method: "POST" }),
+  decideGroup: (groupId: string, body: ReconDecisionInput) =>
+    request<ReconGroup>(`/api/reconciliation/groups/${encodeURIComponent(groupId)}/decisions`, {
+      method: "POST",
+      body,
     }),
   decide: (discoveryId: string, decision: Decision) =>
     request<Discovery>(`/api/review/discoveries/${encodeURIComponent(discoveryId)}`, {

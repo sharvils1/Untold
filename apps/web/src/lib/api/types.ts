@@ -114,3 +114,78 @@ export interface DeleteResult {
   submissions_deleted: number;
   discoveries_deleted: number;
 }
+
+// ---- reconciliation (spec 04) -------------------------------------------------------------
+export type GroupKind = "contradiction" | "variation" | "agreement" | "unique";
+export type ReconAction = "accept" | "edit" | "keep_multiple" | "reject" | "defer";
+export type Ambiguity =
+  | "low_confidence"
+  | "inferred_only"
+  | "same_provider_only"
+  | "internal_difference"
+  | "incomplete_source";
+
+export interface ReconRun {
+  id: string;
+  version: number;
+  algorithm_version: string;
+  source_count: number;
+  observation_count: number;
+  created_at: string;
+}
+export interface ReconClaim {
+  discovery_id: string;
+  extraction_id: string;
+  provider: string;
+  label: string;
+  value: string;
+  basis: Basis;
+  confidence: number;
+  discovery_status: DiscoveryStatus;
+  evidence: Evidence[];
+}
+export interface ReconDecision {
+  id: number;
+  action: ReconAction;
+  chosen_discovery_ids: string[];
+  label: string | null;
+  value: string | null;
+  decided_at: string;
+}
+export interface ReconGroup {
+  id: string;
+  group_key: string;
+  kind: GroupKind;
+  category: string;
+  basis: Basis;
+  confidence: number | null;
+  independent_providers: number;
+  ambiguity: Ambiguity[];
+  reason: string;
+  proposed: { discovery_id: string; label: string; value: string } | null;
+  claims: ReconClaim[];
+  not_mentioned_by: { provider: string; extraction_id: string }[];
+  decision: ReconDecision | null;
+  previous_decision_outdated: boolean;
+}
+export interface ReconciliationView {
+  run: ReconRun | null;
+  stale: boolean;
+  eligible_observations: number;
+  sources: { extraction_id: string; provider: string; complete: boolean }[];
+  single_source: boolean;
+  summary: Record<GroupKind | "decided" | "deferred" | "undecided", number>;
+  groups: ReconGroup[];
+}
+export interface ReconRunResult {
+  status: "created" | "unchanged";
+  run: ReconRun;
+}
+export interface ReconDecisionInput {
+  run_id: string;
+  action: ReconAction;
+  expected_decision_id: number | null;
+  chosen_discovery_ids?: string[];
+  label?: string;
+  value?: string;
+}
