@@ -19,6 +19,9 @@ export const navSignedIn = [
   { href: "/app/identity", label: "Identity" },
   { href: "/app/studio", label: "Studio" },
   { href: "/app/publish", label: "Publish" },
+  { href: "/app/discover", label: "Discover" },
+  { href: "/app/circles", label: "Circles" },
+  { href: "/app/people", label: "People" },
 ] as const;
 
 export const hero = {

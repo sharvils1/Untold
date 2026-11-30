@@ -14,6 +14,9 @@ import type {
   AttributeUpdate,
   Avatar,
   AvatarList,
+  CircleCardInfo,
+  CircleDetail,
+  CircleInput,
   AvatarPreview,
   AvatarSpec,
   CardClaimProvenance,
@@ -27,6 +30,7 @@ import type {
   Decision,
   DeleteResult,
   Discovery,
+  DiscoverItem,
   ExtractionReview,
   ExtractionSummary,
   IdentityAttribute,
@@ -35,6 +39,9 @@ import type {
   IdentityView,
   ImportResult,
   Interest,
+  MyCircles,
+  Notices,
+  PeopleKind,
   Profile,
   ProfileInput,
   PromotionInput,
@@ -47,6 +54,7 @@ import type {
   ReconGroup,
   ReconRunResult,
   ReconciliationView,
+  Related,
   Snapshot,
   SnapshotSummary,
 } from "./types";
@@ -275,6 +283,71 @@ export const api = {
     }),
   unpublishProfile: () =>
     request<PublishState>("/api/me/public-profile/unpublish", { method: "POST", body: {} }),
+  // ---- social (spec 10). Handles identify people; the API never returns a user id. ----
+  discover: () => request<DiscoverItem[]>("/api/discover?limit=20"),
+  people: (kind: PeopleKind) => request<Related[]>(`/api/people/${kind}`),
+  follow: (handle: string) =>
+    request<{ following: boolean }>(`/api/follows/${encodeURIComponent(handle)}`, {
+      method: "POST",
+      body: {},
+    }),
+  unfollow: (handle: string) =>
+    request<{ following: boolean }>(`/api/follows/${encodeURIComponent(handle)}`, {
+      method: "DELETE",
+    }),
+  connect: (handle: string) =>
+    request<{ state: string; id: string | null }>("/api/connections", {
+      method: "POST",
+      body: { handle },
+    }),
+  answerConnection: (id: string, accept: boolean) =>
+    request<{ state: string }>(
+      `/api/connections/${encodeURIComponent(id)}/${accept ? "accept" : "decline"}`,
+      { method: "POST", body: {} },
+    ),
+  endConnection: (id: string) =>
+    request<{ state: string }>(`/api/connections/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  block: (handle: string) =>
+    request<{ blocked: boolean }>("/api/blocks", { method: "POST", body: { handle } }),
+  unblock: (id: string) =>
+    request<{ blocked: boolean }>(`/api/blocks/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  notifications: () => request<Notices>("/api/notifications"),
+  markNotificationsRead: () =>
+    request<{ updated: number }>("/api/notifications/read", { method: "POST", body: {} }),
+  myCircles: () => request<MyCircles>("/api/circles"),
+  discoverCircles: () => request<CircleCardInfo[]>("/api/circles/discover?limit=20"),
+  getCircle: (id: string) => request<CircleDetail>(`/api/circles/${encodeURIComponent(id)}`),
+  createCircle: (body: CircleInput) =>
+    request<{ id: string }>("/api/circles", { method: "POST", body }),
+  updateCircle: (id: string, body: CircleInput) =>
+    request<{ id: string }>(`/api/circles/${encodeURIComponent(id)}`, { method: "PATCH", body }),
+  deleteCircle: (id: string) =>
+    request<{ deleted: boolean }>(`/api/circles/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  joinCircle: (id: string) =>
+    request<{ state: string }>(`/api/circles/${encodeURIComponent(id)}/join`, {
+      method: "POST",
+      body: {},
+    }),
+  leaveCircle: (id: string) =>
+    request<{ state: string }>(`/api/circles/${encodeURIComponent(id)}/leave`, {
+      method: "POST",
+      body: {},
+    }),
+  answerCircleRequest: (id: string, approve: boolean) =>
+    request<{ state: string }>(
+      `/api/circles/requests/${encodeURIComponent(id)}/${approve ? "approve" : "deny"}`,
+      { method: "POST", body: {} },
+    ),
+  removeCircleMember: (id: string, ban: boolean) =>
+    request<{ removed: boolean }>(
+      `/api/circles/members/${encodeURIComponent(id)}?ban=${ban ? "true" : "false"}`,
+      { method: "DELETE" },
+    ),
+  setCircleRole: (id: string, role: "moderator" | "member") =>
+    request<{ role: string }>(`/api/circles/members/${encodeURIComponent(id)}/role`, {
+      method: "POST",
+      body: { role },
+    }),
   deleteCard: (id: string) =>
     request<{ deleted: boolean; revisions_deleted: number }>(
       `/api/cards/${encodeURIComponent(id)}`,

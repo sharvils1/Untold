@@ -565,3 +565,88 @@ export interface PublishPreview {
   notes: string[];
   withheld: { attributes: number; cards: number };
 }
+
+// ---- social graph and Circles (spec 10) ---------------------------------------------------------
+export interface SocialPerson {
+  handle: string;
+  display_name: string | null;
+  has_avatar: boolean;
+}
+export type ConnectionState = "none" | "pending_out" | "pending_in" | "connected" | "declined";
+export interface DiscoverItem extends SocialPerson {
+  introduction: string | null;
+  cards: PublicCard[];
+  shared_attributes: { category: string; label: string }[];
+  shared_interests: { id: string; label: string }[];
+  reasons: string[];
+  shared_count: number;
+  following: boolean;
+  connection: { state: ConnectionState; id: string | null };
+}
+export type PeopleKind =
+  "following" | "followers" | "connections" | "requests_in" | "requests_out" | "blocked";
+export interface Related {
+  id: string | null;
+  since: string;
+  person: SocialPerson | null;
+}
+export interface Notice {
+  id: string;
+  kind:
+    | "new_follower"
+    | "connection_request"
+    | "connection_accepted"
+    | "circle_join_request"
+    | "circle_request_approved";
+  created_at: string;
+  read: boolean;
+  actor: SocialPerson;
+  circle: { id: string; name: string } | null;
+}
+export interface Notices {
+  unread: number;
+  items: Notice[];
+}
+export type CircleRole = "owner" | "moderator" | "member";
+export interface CircleCardInfo {
+  id: string;
+  name: string;
+  description: string | null;
+  created_at: string;
+  member_count: number;
+  my_role: CircleRole | null;
+}
+export interface MyCircles {
+  member: {
+    id: string;
+    name: string;
+    visibility: "public" | "private";
+    my_role: CircleRole;
+    member_count: number;
+  }[];
+  requested: { id: string; name: string }[];
+}
+export interface CircleDetail {
+  id: string;
+  name: string;
+  description: string | null;
+  visibility: "public" | "private";
+  created_at: string;
+  member_count: number | null;
+  my_role: CircleRole | null;
+  my_state: "none" | "requested" | "member";
+  members:
+    | {
+        member_id: string | null;
+        role: CircleRole;
+        joined_at: string;
+        person: SocialPerson | null;
+      }[]
+    | null;
+  requests: { id: string; since: string; person: SocialPerson }[] | null;
+}
+export interface CircleInput {
+  name: string;
+  description: string | null;
+  visibility: "public" | "private";
+}

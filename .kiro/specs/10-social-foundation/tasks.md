@@ -6,5 +6,5 @@
 - [x] 10.4 Connections, blocks and notifications. Tests: integration (state machine).
 - [x] 10.5 Circles: create, edit, join, leave, requests, roles, moderation, discovery. Tests: integration.
 - [x] 10.6 Rate limits. Tests: integration.
-- [ ] 10.7 Web: Discover, People, Circles, Circle page, navigation. Tests: component tests.
+- [x] 10.7 Web: Discover, People, Circles, Circle page, navigation. Tests: component tests.
 - [ ] 10.8 Browser QA with two users, accessibility, docs and evidence.
