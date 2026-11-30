@@ -14,6 +14,7 @@ import { failureView } from "@/components/ApiFailure";
 import { CardBadges, GalleryCard } from "@/components/studio/GalleryCard";
 import { CardView } from "@/components/studio/CardView";
 import { GenerateCards } from "@/components/studio/GenerateCards";
+import { aiCopy } from "@/copy/ai";
 import { studioCopy } from "@/copy/haunted";
 import { api } from "@/lib/api/client";
 import { generateAction } from "./actions";
@@ -47,6 +48,11 @@ export default async function StudioPage() {
             <Text tone="muted" size="lead">
               {studioCopy.lead}
             </Text>
+            <div>
+              <ButtonLink href="/app/studio/avatars" linkComponent={Link} variant="secondary">
+                {aiCopy.avatars.link}
+              </ButtonLink>
+            </div>
           </Stack>
 
           {!ready ? (

@@ -43,7 +43,7 @@ export interface CardArt {
   motif: Motif;
   composition: Composition;
   seed: string;
-  source: "engine" | "user";
+  source: "engine" | "user" | "ai";
   rationale: string;
 }
 
@@ -52,9 +52,9 @@ export interface CardContent {
   lens: string;
   variant: number;
   title: string;
-  title_source: "engine" | "user";
+  title_source: "engine" | "user" | "ai";
   description: string;
-  description_source: "engine" | "user";
+  description_source: "engine" | "user" | "ai";
   claims: CardClaim[];
   art: CardArt;
 }

@@ -315,7 +315,8 @@ export interface CardRecord {
   version: number;
   revision: number;
   visibility: "private";
-  origin: "generated" | "edited" | "regenerated";
+  origin: "generated" | "edited" | "regenerated" | "ai_proposed" | "ai_edited";
+  provenance?: CardProvenance | null;
   identity_revision: number;
   identity_hash: string;
   snapshot_id: string | null;
@@ -358,7 +359,16 @@ export interface CardRegenerate {
   replace_my_text?: boolean;
 }
 
+export interface CardProvenance {
+  proposal_id: string;
+  provider: string;
+  model: string;
+  request_id: string | null;
+  instruction_version: string;
+  payload_hash: string;
+}
 export interface CardRevisionSummary {
+  provenance?: CardProvenance | null;
   revision: number;
   origin: string;
   identity_revision: number;
@@ -379,4 +389,106 @@ export interface CardClaimProvenance {
   state: CardClaimState;
   support: string | null;
   sources: IdentitySource[];
+}
+
+// ---- AI expression and avatars (spec 07) ------------------------------------------------------
+export interface AiQuota {
+  limit: number | null;
+  used: number;
+  left: number | null;
+}
+export interface AiFeature {
+  available: boolean;
+  reason: string | null;
+  quota: Record<"minute" | "hour" | "day", AiQuota>;
+}
+export interface AiStatus {
+  text: AiFeature;
+  image: AiFeature;
+  max_avatars: number;
+  photo_consent_version: string;
+}
+export interface AiPayloadClaim {
+  alias: string;
+  label: string;
+  value: string;
+  kind: "stated" | "observed" | "inferred";
+  confidence: string | null;
+}
+export interface AiPreview {
+  identity_revision: number;
+  instructions: string;
+  payload: { instruction_version: string; claims: AiPayloadClaim[] };
+  payload_hash: string;
+  provider: string;
+  model: string | null;
+  available: boolean;
+  quota: Record<string, AiQuota>;
+}
+export interface AiProposal {
+  id: string;
+  status: "proposed" | "accepted" | "rejected";
+  identity_revision: number;
+  provider: string;
+  model: string;
+  instruction_version: string;
+  content: CardRecord["content"];
+  content_hash: string;
+  baseline: CardRecord["content"] | null;
+  existing_card: { id: string; version: number } | null;
+  card_id: string | null;
+  created_at: string;
+  decided_at: string | null;
+}
+export interface AiCreateResult {
+  proposals: AiProposal[];
+  rejected: string[];
+  quota: Record<string, AiQuota>;
+}
+export interface AvatarSpec {
+  mode: "archetype" | "abstract" | "photo";
+  archetype: string;
+  palette: string;
+  motif: string;
+  mood: string;
+}
+export interface AvatarPreview {
+  prompt: string;
+  prompt_hash: string;
+  sends_photo: boolean;
+  consent: { version: string; text: string } | null;
+  provider: string;
+  model: string | null;
+  size: string;
+  quality: string;
+  available: boolean;
+  quota: Record<string, AiQuota>;
+  kept: number;
+  max_avatars: number;
+}
+export interface Avatar {
+  id: string;
+  status: "pending" | "succeeded" | "failed";
+  spec: AvatarSpec;
+  used_photo: boolean;
+  model: string;
+  size: string;
+  quality: string;
+  selected: boolean;
+  has_image: boolean;
+  mime: string | null;
+  bytes: number | null;
+  usage: Record<string, number>;
+  attempts: number;
+  error_code: string | null;
+  error_message: string | null;
+  can_regenerate: boolean;
+  created_at: string;
+  finished_at: string | null;
+}
+export interface AvatarList {
+  avatars: Avatar[];
+  selected_id: string | null;
+  max_avatars: number;
+  quota: Record<string, AiQuota>;
 }

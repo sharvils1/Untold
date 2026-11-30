@@ -7,7 +7,15 @@
 import { readPublicConfig } from "@/lib/config";
 import { createServerSupabase } from "@/lib/supabase/server";
 import type {
+  AiCreateResult,
+  AiPreview,
+  AiProposal,
+  AiStatus,
   AttributeUpdate,
+  Avatar,
+  AvatarList,
+  AvatarPreview,
+  AvatarSpec,
   CardClaimProvenance,
   CardEdit,
   CardGenerateResult,
@@ -61,10 +69,10 @@ async function accessToken(): Promise<string> {
   return data.session.access_token;
 }
 
-async function request<T>(
+async function send(
   path: string,
-  init: { method?: string; body?: unknown } = {},
-): Promise<T> {
+  init: { method?: string; body?: unknown; form?: FormData; timeoutMs?: number },
+): Promise<Response> {
   const token = await accessToken();
   const { apiBaseUrl } = readPublicConfig();
   let response: Response;
@@ -76,13 +84,25 @@ async function request<T>(
         Authorization: `Bearer ${token}`,
         ...(init.body === undefined ? {} : { "Content-Type": "application/json" }),
       },
-      body: init.body === undefined ? undefined : JSON.stringify(init.body),
-      signal: AbortSignal.timeout(10_000),
+      body: init.form ?? (init.body === undefined ? undefined : JSON.stringify(init.body)),
+      signal: AbortSignal.timeout(init.timeoutMs ?? 10_000),
     });
   } catch {
     throw new ApiError("api_unreachable", "The mirror could not be reached.", 0);
   }
+  return response;
+}
+
+async function request<T>(
+  path: string,
+  init: { method?: string; body?: unknown; form?: FormData; timeoutMs?: number } = {},
+): Promise<T> {
+  const response = await send(path, init);
   if (response.ok) return (await response.json()) as T;
+  return fail(response);
+}
+
+async function fail(response: Response): Promise<never> {
   let body: { code?: string; message?: string; details?: ApiError["details"] } = {};
   try {
     body = await response.json();
@@ -181,6 +201,65 @@ export const api = {
       `/api/cards/${encodeURIComponent(id)}/regenerate`,
       { method: "POST", body },
     ),
+  getAiStatus: () => request<AiStatus>("/api/ai/status"),
+  previewProposals: (attributeIds: string[]) =>
+    request<AiPreview>("/api/cards/ai/preview", {
+      method: "POST",
+      body: { attribute_ids: attributeIds },
+    }),
+  createProposals: (body: {
+    attribute_ids: string[];
+    expected_identity_revision: number;
+    payload_hash: string;
+  }) =>
+    request<AiCreateResult>("/api/cards/ai/proposals", {
+      method: "POST",
+      body,
+      timeoutMs: 90_000,
+    }),
+  listProposals: (status?: string) =>
+    request<{ proposals: AiProposal[] }>(
+      `/api/cards/ai/proposals${status ? `?status=${encodeURIComponent(status)}` : ""}`,
+    ),
+  acceptProposal: (
+    id: string,
+    body: { title?: string; description?: string; expected_version?: number },
+  ) =>
+    request<{ card: CardRecord; proposal: AiProposal }>(
+      `/api/cards/ai/proposals/${encodeURIComponent(id)}/accept`,
+      { method: "POST", body },
+    ),
+  rejectProposal: (id: string) =>
+    request<{ status: "rejected" }>(`/api/cards/ai/proposals/${encodeURIComponent(id)}/reject`, {
+      method: "POST",
+      body: {},
+    }),
+  previewAvatar: (spec: AvatarSpec) =>
+    request<AvatarPreview>("/api/avatars/preview", { method: "POST", body: spec }),
+  startAvatar: (form: FormData) =>
+    request<Avatar>("/api/avatars", { method: "POST", form, timeoutMs: 30_000 }),
+  listAvatars: () => request<AvatarList>("/api/avatars"),
+  getAvatar: (id: string) => request<Avatar>(`/api/avatars/${encodeURIComponent(id)}`),
+  selectAvatar: (id: string) =>
+    request<Avatar>(`/api/avatars/${encodeURIComponent(id)}/select`, { method: "POST", body: {} }),
+  regenerateAvatar: (id: string, promptHash: string) =>
+    request<Avatar>(`/api/avatars/${encodeURIComponent(id)}/regenerate`, {
+      method: "POST",
+      body: { prompt_hash: promptHash },
+    }),
+  deleteAvatar: (id: string) =>
+    request<{ deleted: boolean }>(`/api/avatars/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  /** The picture bytes, for the owner only. Used by the route handler that proxies them. */
+  getAvatarImage: async (id: string): Promise<{ data: ArrayBuffer; mime: string }> => {
+    const response = await send(`/api/avatars/${encodeURIComponent(id)}/image`, {
+      timeoutMs: 30_000,
+    });
+    if (!response.ok) return fail(response);
+    return {
+      data: await response.arrayBuffer(),
+      mime: response.headers.get("content-type") ?? "application/octet-stream",
+    };
+  },
   deleteCard: (id: string) =>
     request<{ deleted: boolean; revisions_deleted: number }>(
       `/api/cards/${encodeURIComponent(id)}`,

@@ -7,10 +7,18 @@ import { badge } from "@/components/identity/AttributeCard";
 import { CardControls } from "@/components/studio/CardControls";
 import { CardViewer } from "@/components/studio/CardViewer";
 import { CardBadges } from "@/components/studio/GalleryCard";
+import { AskTheMirror } from "@/components/studio/AskTheMirror";
+import { aiCopy } from "@/copy/ai";
 import { studioCopy } from "@/copy/haunted";
 import { ApiError, api } from "@/lib/api/client";
 import type { CardClaimProvenance, CardRecord } from "@/lib/api/types";
 import { deleteAction, editAction, regenerateAction } from "../actions";
+import {
+  acceptProposalAction,
+  createProposalsAction,
+  previewProposalsAction,
+  rejectProposalAction,
+} from "../ai-actions";
 
 export const metadata: Metadata = { title: "Card" };
 export const dynamic = "force-dynamic";
@@ -60,6 +68,16 @@ export default async function CardPage({
     }
   }
   const evidence = new Map(provenance.map((p) => [p.attribute_id, p]));
+  // The deterministic card is always shown. If AI wording is off or unreadable, only its entry
+  // point is replaced by an honest note.
+  let aiAvailable = false;
+  try {
+    aiAvailable = (await api.getAiStatus()).text.available;
+  } catch {
+    aiAvailable = false;
+  }
+  const source = (s: string) =>
+    s === "user" ? studioCopy.written : s === "ai" ? aiCopy.ask.mirror : studioCopy.engine;
 
   return (
     <Section className="pt-10 sm:pt-14">
@@ -201,18 +219,22 @@ export default async function CardPage({
                 </Heading>
                 <dl className="mt-3 grid max-w-xl grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
                   <dt className="text-muted">Title</dt>
-                  <dd>
-                    {content.title_source === "user" ? studioCopy.written : studioCopy.engine}
-                  </dd>
+                  <dd>{source(content.title_source)}</dd>
                   <dt className="text-muted">Description</dt>
-                  <dd>
-                    {content.description_source === "user" ? studioCopy.written : studioCopy.engine}
-                  </dd>
+                  <dd>{source(content.description_source)}</dd>
                   <dt className="text-muted">Look</dt>
                   <dd>
                     {content.art.source === "user" ? "Chosen by you" : "Chosen by the mirror"}:{" "}
                     {content.art.palette}, {content.art.motif}, {content.art.composition}
                   </dd>
+                  {!viewing && card.provenance ? (
+                    <>
+                      <dt className="text-muted">Wording</dt>
+                      <dd>
+                        {aiCopy.ask.proposedBy(card.provenance.provider, card.provenance.model)}
+                      </dd>
+                    </>
+                  ) : null}
                   <dt className="text-muted">Identity version</dt>
                   <dd>
                     {card.identity_revision}
@@ -248,6 +270,19 @@ export default async function CardPage({
                   ))}
                 </ol>
               </section>
+
+              {!viewing ? (
+                <AskTheMirror
+                  card={card}
+                  available={aiAvailable}
+                  actions={{
+                    preview: previewProposalsAction,
+                    create: createProposalsAction,
+                    accept: acceptProposalAction,
+                    reject: rejectProposalAction,
+                  }}
+                />
+              ) : null}
 
               {!viewing ? (
                 <CardControls
