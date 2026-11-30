@@ -7,4 +7,4 @@
 - [x] 10.5 Circles: create, edit, join, leave, requests, roles, moderation, discovery. Tests: integration.
 - [x] 10.6 Rate limits. Tests: integration.
 - [x] 10.7 Web: Discover, People, Circles, Circle page, navigation. Tests: component tests.
-- [ ] 10.8 Browser QA with two users, accessibility, docs and evidence.
+- [x] 10.8 Browser QA with two users, accessibility, docs and evidence.

@@ -14,7 +14,6 @@ export const nav = [
 ] as const;
 
 export const navSignedIn = [
-  { href: "/", label: "The mirror" },
   { href: "/app", label: "Your reflection" },
   { href: "/app/identity", label: "Identity" },
   { href: "/app/studio", label: "Studio" },

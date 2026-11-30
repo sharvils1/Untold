@@ -55,7 +55,7 @@ export function ResponsiveNav({ items, currentPath, label, linkComponent }: Resp
 
   return (
     <nav aria-label={label} className="relative">
-      <ul className="hidden items-center gap-1 md:flex">
+      <ul className="hidden items-center gap-1 lg:flex">
         {items.map((item) => (
           <li key={item.href}>
             <Link href={item.href} aria-current={current(item.href)} className={linkClass}>
@@ -71,7 +71,7 @@ export function ResponsiveNav({ items, currentPath, label, linkComponent }: Resp
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border-strong px-4 text-sm font-medium text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:hidden"
+        className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border-strong px-4 text-sm font-medium text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:hidden"
       >
         {open ? "Close" : "Menu"}
       </button>
@@ -79,7 +79,7 @@ export function ResponsiveNav({ items, currentPath, label, linkComponent }: Resp
       <ul
         id={menuId}
         hidden={!open}
-        className="absolute right-0 top-full z-20 mt-2 w-56 flex-col gap-1 rounded-card border border-border bg-surface-raised p-2 shadow-xl md:hidden [&:not([hidden])]:flex"
+        className="absolute right-0 top-full z-20 mt-2 w-56 flex-col gap-1 rounded-card border border-border bg-surface-raised p-2 shadow-xl lg:hidden [&:not([hidden])]:flex"
       >
         {items.map((item) => (
           <li key={item.href}>
