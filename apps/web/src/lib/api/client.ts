@@ -6,14 +6,25 @@
  */
 import { readPublicConfig } from "@/lib/config";
 import { createServerSupabase } from "@/lib/supabase/server";
-import type { Interest, ProfileInput, Profile, PromptResult, Provider } from "./types";
+import type {
+  Decision,
+  Discovery,
+  ExtractionReview,
+  ExtractionSummary,
+  ImportResult,
+  Interest,
+  Profile,
+  ProfileInput,
+  PromptResult,
+  Provider,
+} from "./types";
 
 export class ApiError extends Error {
   constructor(
     readonly code: string,
     message: string,
     readonly status: number,
-    readonly details?: { path: (string | number)[]; message: string }[],
+    readonly details?: { path: (string | number)[] | string; message: string }[],
   ) {
     super(message);
     this.name = "ApiError";
@@ -73,4 +84,14 @@ export const api = {
   getProviders: () => request<Provider[]>("/api/extraction/providers"),
   getPrompt: (provider: string) =>
     request<PromptResult>(`/api/extraction/prompt?provider=${encodeURIComponent(provider)}`),
+  importResponse: (provider: string, text: string) =>
+    request<ImportResult>("/api/extraction/imports", { method: "POST", body: { provider, text } }),
+  getImports: () => request<ExtractionSummary[]>("/api/extraction/imports"),
+  getImport: (extractionId: string) =>
+    request<ExtractionReview>(`/api/extraction/imports/${encodeURIComponent(extractionId)}`),
+  decide: (discoveryId: string, decision: Decision) =>
+    request<Discovery>(`/api/review/discoveries/${encodeURIComponent(discoveryId)}`, {
+      method: "PATCH",
+      body: decision,
+    }),
 };

@@ -36,3 +36,74 @@ export interface PromptResult {
   prompt: string;
   includes: { display_name: boolean; introduction: boolean; interests: string[] };
 }
+
+export type Basis = "explicit" | "mixed" | "inferred";
+export type DiscoveryStatus = "proposed" | "confirmed" | "edited" | "rejected";
+
+export interface ExtractionStatus {
+  extraction_id: string;
+  provider: string;
+  total: number;
+  received: number[];
+  missing: number[];
+  complete: boolean;
+}
+
+export interface ImportWarning {
+  code: "dropped_sensitive" | "defaults_overridden" | "repeated_attribute";
+  attribute_id: string | null;
+  message: string;
+}
+
+export interface ImportResult {
+  status: "imported" | "already_imported";
+  submission_id: string;
+  chunk_index: number;
+  extraction: ExtractionStatus;
+  discoveries_added: number;
+  warnings: ImportWarning[];
+}
+
+export interface ExtractionSummary extends ExtractionStatus {
+  first_imported_at: string;
+  last_imported_at: string;
+  discovery_counts: Partial<Record<DiscoveryStatus, number>>;
+}
+
+export interface Evidence {
+  provider: string;
+  kind: "quote" | "observation" | "inference";
+  text: string;
+}
+
+export interface Discovery {
+  id: string;
+  attr_id: string;
+  category: string;
+  label: string;
+  value: string;
+  original_label: string;
+  original_value: string;
+  basis: Basis;
+  confidence: number;
+  status: DiscoveryStatus;
+  visibility: "private" | "connections" | "public";
+  evidence: Evidence[];
+  source: {
+    provider: string;
+    extraction_id: string;
+    chunk_index: number;
+    chunk_total: number;
+    imported_at: string;
+  };
+  conflict: boolean;
+}
+
+export interface ExtractionReview {
+  extraction: ExtractionStatus;
+  discoveries: Discovery[];
+  unknowns: string[];
+}
+
+export type Decision =
+  { action: "confirm" } | { action: "reject" } | { action: "edit"; label: string; value: string };

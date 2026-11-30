@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from app.auth.verifier import AuthUser
 from app.db.pool import Database
 from app.errors import ApiError
+from app.extraction import repository
 from app.extraction.prompt import PROMPT_VERSION, PromptContext, build_prompt
 from app.extraction.providers import ADAPTERS, ProviderId, get_adapter
 from app.extraction.schemas import PromptIncludes, PromptOut, ProviderOut
@@ -26,6 +27,10 @@ def issue_prompt(database: Database, user: AuthUser, provider: ProviderId) -> Pr
     labels = [INTEREST_LABELS[i] for i in profile.interests if i in INTEREST_LABELS]
     extraction_id = str(uuid.uuid4())
     issued_at = datetime.now(UTC).replace(microsecond=0)
+    with database.session(user) as conn:
+        repository.record_issued(
+            conn, user.user_id, uuid.UUID(extraction_id), adapter.id.value, PROMPT_VERSION
+        )
     text = build_prompt(
         adapter,
         PromptContext(profile.display_name, profile.introduction, labels),

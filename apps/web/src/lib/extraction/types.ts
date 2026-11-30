@@ -1,0 +1,25 @@
+import type { ExtractionStatus, ImportWarning } from "@/lib/api/types";
+
+export type ImportActionResult =
+  | {
+      ok: true;
+      status: "imported" | "already_imported";
+      chunkIndex: number;
+      extraction: ExtractionStatus;
+      discoveriesAdded: number;
+      warnings: ImportWarning[];
+    }
+  | {
+      ok: false;
+      code: string;
+      message: string;
+      details?: { path: string; message: string }[];
+    };
+
+export type DecisionActionResult =
+  | { ok: true }
+  | {
+      ok: false;
+      code: "unauthenticated" | "invalid" | "not_found" | "unavailable" | "error";
+      message: string;
+    };

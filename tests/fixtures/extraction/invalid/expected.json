@@ -1,0 +1,46 @@
+{
+  "missing-schema-version": [
+    "invalid_document",
+    ""
+  ],
+  "unknown-top-level-field": [
+    "invalid_document",
+    ""
+  ],
+  "bad-category": [
+    "invalid_document",
+    "/attributes/0/category"
+  ],
+  "confidence-out-of-range": [
+    "invalid_document",
+    "/attributes/0/confidence"
+  ],
+  "empty-evidence": [
+    "invalid_document",
+    "/attributes/0/evidence"
+  ],
+  "evidence-provider-mismatch": [
+    "invalid_document",
+    "/attributes/0/evidence/0/provider"
+  ],
+  "bad-generated-at": [
+    "invalid_document",
+    "/source/generated_at"
+  ],
+  "bad-extraction-id": [
+    "invalid_document",
+    "/source/extraction_id"
+  ],
+  "duplicate-attribute-id": [
+    "invalid_document",
+    "/attributes/1/id"
+  ],
+  "chunk-index-over-total": [
+    "invalid_document",
+    "/source/chunk/index"
+  ],
+  "too-many-attributes": [
+    "invalid_document",
+    "/attributes"
+  ]
+}

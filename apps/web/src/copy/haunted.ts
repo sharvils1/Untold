@@ -135,5 +135,56 @@ export const summon = {
   promptEyebrow: "Your prompt",
   promptLead:
     "Copy this into a new conversation with the assistant. It asks only for what the assistant can really see, and for honest gaps instead of guesses.",
-  next: "When the assistant answers, keep that answer. Bringing it back to the mirror is the next chapter of the journey and is not available yet.",
+  next: "When the assistant answers, copy its whole reply and bring it back to the mirror.",
+  importCta: "I have the answer",
+} as const;
+
+export const importCopy = {
+  eyebrow: "Reflect",
+  title: "Bring the answer back",
+  lead: "Paste the assistant's reply. The mirror reads it, checks it against the format, and shows you what it found. Nothing is added to your identity until you decide.",
+  steps: [
+    "Run the prompt in your assistant and wait for its reply.",
+    "Copy the whole reply, including any code block.",
+    "Paste it below. If the assistant sent several parts, paste them one at a time, in any order.",
+  ],
+  pasteLabel: "The assistant's reply",
+  pasteHint: "Up to 100,000 characters. Pasted text is read and checked, never published.",
+  submit: "Read the reply",
+  pending: "Reading the reply",
+  incompleteTitle: "More parts to come",
+  alreadyTitle: "You already pasted this part",
+  alreadyText: "Nothing was added a second time.",
+} as const;
+
+export const reviewCopy = {
+  eyebrow: "Reveal",
+  lead: "These are proposals, not facts. Confirm what is true, edit what is close, reject what is wrong. Everything stays private.",
+  sections: {
+    explicit: {
+      title: "Stated",
+      lead: "Backed by your own words or things the assistant plainly saw.",
+    },
+    mixed: {
+      title: "Stated and inferred",
+      lead: "Part of the evidence is stated, and part is the assistant's own conclusion.",
+    },
+    inferred: {
+      title: "Inferred",
+      lead: "The assistant's own conclusions. Treat them as guesses until you confirm them.",
+    },
+    conflicts: {
+      title: "Conflicting statements",
+      lead: "Two parts of the same response disagree about the same thing. Both are shown with their evidence. Confirm one, edit, or reject both.",
+    },
+    unknowns: {
+      title: "Unknown or missing",
+      lead: "What the assistant said it could not determine. It is kept as unknown, not guessed.",
+      none: "The assistant did not list anything it could not determine.",
+    },
+  },
+  empty: {
+    title: "Nothing to review in this reply",
+    text: "The assistant did not report anything it could support. That is a valid answer.",
+  },
 } as const;

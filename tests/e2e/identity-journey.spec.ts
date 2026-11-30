@@ -70,7 +70,10 @@ test("full journey: sign up, onboard, choose a provider, copy the prompt, sign o
   await expect(page.getByRole("status")).toContainText("on your clipboard");
   const clipboard = await page.evaluate(() => navigator.clipboard.readText());
   expect(clipboard.replace(/\r\n/g, "\n")).toBe(text); // Windows clipboards use CRLF
-  await expect(page.getByText(/not available yet/i)).toBeVisible();
+  await expect(page.getByRole("link", { name: "I have the answer" })).toHaveAttribute(
+    "href",
+    "/app/summon/claude/import",
+  );
 
   // The session survives a reload and a new tab in the same browser.
   await page.reload();

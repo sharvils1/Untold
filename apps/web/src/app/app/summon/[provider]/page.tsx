@@ -85,8 +85,15 @@ export default async function ProviderPromptPage({
           <Text tone="muted" size="small" className="max-w-2xl">
             {summon.next}
           </Text>
-          <div>
-            <ButtonLink href="/app/summon" linkComponent={Link} variant="secondary">
+          <div className="flex flex-wrap gap-3">
+            <ButtonLink
+              href={`/app/summon/${result.provider}/import`}
+              linkComponent={Link}
+              size="lg"
+            >
+              {summon.importCta}
+            </ButtonLink>
+            <ButtonLink href="/app/summon" linkComponent={Link} variant="secondary" size="lg">
               Choose a different assistant
             </ButtonLink>
           </div>

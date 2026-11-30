@@ -26,15 +26,15 @@ def _body(code: str, message: str, details: object | None = None) -> dict:
 class ApiError(Exception):
     """A typed, expected failure with a safe public message."""
 
-    def __init__(self, code: str, message: str, status: int):
-        self.code, self.message, self.status = code, message, status
+    def __init__(self, code: str, message: str, status: int, details: object | None = None):
+        self.code, self.message, self.status, self.details = code, message, status, details
         super().__init__(code)
 
 
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
     async def api_error(_: Request, exc: ApiError) -> JSONResponse:
-        return JSONResponse(_body(exc.code, exc.message), status_code=exc.status)
+        return JSONResponse(_body(exc.code, exc.message, exc.details), status_code=exc.status)
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(_: Request, exc: StarletteHTTPException) -> JSONResponse:

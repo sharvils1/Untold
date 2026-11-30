@@ -27,3 +27,7 @@ RLS owner-only on all three.
 - Property: any sequence of review actions leaves each attribute with exactly one valid status and a history entry per change.
 - Integration: persistence, rebuild does not clobber identity, cross-user 404, public-without-confirm 422.
 - E2E: review a draft containing a contradiction.
+## First slice delivered in milestone 2 (per-source review, before reconciliation)
+Spec 04 (reconciliation) does not exist yet, so review starts from one source: `discoveries(id, user_id, submission_id, attr_id, category, label, value, original_label, original_value, evidence jsonb, basis, confidence, status, visibility, edited_at)` (`0005_source_discoveries.sql`). Unique `(submission_id, attr_id)`. Owner-only RLS; `authenticated` may UPDATE only `label, value, status, edited_at`; `original_*`, `evidence`, `basis` are immutable provenance.
+API: `PATCH /api/review/discoveries/{id}` `{action: confirm|reject|edit, label?, value?}`. Confirm of an unedited item gives `confirmed`; confirm of an edited item stays `edited`; edit gives `edited` and keeps the original; reject gives `rejected` and stays restorable by confirming. Visibility stays `private`; changing it is not offered until the public-confirmation rule (requirement 10) is built.
+When spec 04 lands, `discoveries` feed the draft and the later `identity_attributes` table (migration 0006 or later, since `0005` is taken by this slice).

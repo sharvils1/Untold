@@ -48,8 +48,12 @@ If an interrupted `pnpm e2e` leaves processes on ports 54421, 8010 or 3010, stop
 | `/app/onboarding` | signed in | name, introduction, interests, review, save |
 | `/app/summon` | signed in, onboarded | provider selection |
 | `/app/summon/[provider]` | signed in, onboarded | personalised extraction prompt and copy |
+| `/app/summon/[provider]/import` | signed in, onboarded | paste the assistant's reply, validation, chunk progress |
+| `/app/review` | signed in | the caller's imports with chunk status |
+| `/app/review/[extractionId]` | signed in, owner only | stated, inferred, conflicting and unknown discoveries; confirm, edit, reject; provenance |
 
-API: `GET /api/me`, `PUT /api/me/profile`, `GET /api/interests`, `GET /api/extraction/providers`, `GET /api/extraction/prompt?provider=`.
+API: `GET /api/me`, `PUT /api/me/profile`, `GET /api/interests`, `GET /api/extraction/providers`, `GET /api/extraction/prompt?provider=`, `POST /api/extraction/imports`, `GET /api/extraction/imports`, `GET /api/extraction/imports/{extraction_id}`, `PATCH /api/review/discoveries/{id}`.
+Apply migrations in filename order: 0001, 0002, 0003, 0005.
 
 ## Commands
 

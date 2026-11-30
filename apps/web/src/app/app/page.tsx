@@ -9,9 +9,13 @@ export const metadata: Metadata = { title: "Your reflection" };
 export const dynamic = "force-dynamic";
 
 export default async function AppHome() {
-  let me, interests;
+  let me, interests, imports;
   try {
-    [me, interests] = await Promise.all([api.getMe(), api.getInterests()]);
+    [me, interests, imports] = await Promise.all([
+      api.getMe(),
+      api.getInterests(),
+      api.getImports(),
+    ]);
   } catch (error) {
     return failureView(error, "/app");
   }
@@ -66,6 +70,22 @@ export default async function AppHome() {
                 </ButtonLink>
               </div>
             </Card>
+            {imports.length > 0 ? (
+              <Card className="md:col-span-2">
+                <Heading as="h2" size="subheading">
+                  Your discoveries
+                </Heading>
+                <Text tone="muted" size="small" className="mt-2">
+                  {imports.length} repl{imports.length === 1 ? "y" : "ies"} brought back.{" "}
+                  {imports.some((i) => !i.complete) ? "At least one is incomplete." : ""}
+                </Text>
+                <div className="mt-6">
+                  <ButtonLink href="/app/review" linkComponent={Link}>
+                    Review discoveries
+                  </ButtonLink>
+                </div>
+              </Card>
+            ) : null}
           </div>
         </Stack>
       </Container>

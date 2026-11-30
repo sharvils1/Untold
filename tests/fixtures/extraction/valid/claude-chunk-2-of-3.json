@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "source": {
+    "provider": "claude",
+    "generated_at": "2026-01-01T12:00:00Z",
+    "extraction_id": "{{EXTRACTION_ID}}",
+    "chunk": {
+      "index": 2,
+      "total": 3
+    }
+  },
+  "attributes": [
+    {
+      "id": "value-curiosity",
+      "category": "value",
+      "label": "Curiosity",
+      "value": "Follows questions across fields.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "inference",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.6,
+      "status": "proposed",
+      "visibility": "private"
+    }
+  ]
+}

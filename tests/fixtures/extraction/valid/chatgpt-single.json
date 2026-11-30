@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "source": {
+    "provider": "chatgpt",
+    "generated_at": "2026-01-01T12:00:00Z",
+    "extraction_id": "{{EXTRACTION_ID}}"
+  },
+  "attributes": [
+    {
+      "id": "interest-folklore",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "chatgpt",
+          "kind": "quote",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.9,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "communication-style-direct",
+      "category": "communication_style",
+      "label": "Direct communicator",
+      "value": "Tends to state conclusions first.",
+      "evidence": [
+        {
+          "provider": "chatgpt",
+          "kind": "inference",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.5,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "goal-write-a-book",
+      "category": "goal",
+      "label": "Write a book",
+      "value": "Wants to finish a first novel.",
+      "evidence": [
+        {
+          "provider": "chatgpt",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.8,
+      "status": "proposed",
+      "visibility": "private"
+    }
+  ],
+  "unknowns": [
+    "Whether this person works in a team."
+  ]
+}

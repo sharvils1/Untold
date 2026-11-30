@@ -15,7 +15,17 @@
 ## Prompt (`app/extraction/prompts/`)
 One base template plus a per-provider preamble (e.g. memory/"what you know about me" phrasing). The template embeds the schema (abridged), states: use only what you actually know about me from our conversations, say nothing if unsure, include evidence, no sensitive categories, output JSON only. Prompt version stored with submissions.
 
-## Data (`0003_source_submissions.sql`)
+## Milestone 2 additions
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/api/extraction/imports` | `{provider, text}`. 201 `imported`, 200 `already_imported`. Parses with `extract_json`, validates against `identity.schema.json` v1.0 plus cross-field rules, scans for secrets, drops sensitive attributes, stores one `source_submissions` row and its `discoveries` in one transaction |
+| GET | `/api/extraction/imports` | the caller's imports grouped by extraction with chunk status |
+| GET | `/api/extraction/imports/{extraction_id}` | one extraction: status, discoveries, unknowns, conflicts. 404 when not the caller's |
+Modules: `extraction` owns parsing, validation, chunk assembly and submissions. `review` (spec 05 first slice) owns `discoveries` and user decisions; extraction calls `review.service` inside the same transaction.
+Migrations: `0003_source_submissions.sql` (`extraction_requests`, `source_submissions`), `0005_source_discoveries.sql` (`discoveries`). Both owner-only RLS, no UPDATE on submissions.
+Idempotency key: `(user_id, extraction_id, chunk_index)` unique plus a SHA-256 of the canonical parsed document. Same hash returns `already_imported`; different hash is `chunk_conflict`.
+A conflict is reported only when two discoveries of one extraction share an attribute id and differ in value (both evidence lists shown). Comparing providers is reconciliation (spec 04) and is not done here.
+## Data (`0003_source_submissions.sql`, original sketch)
 `source_submissions(id, user_id, provider, raw_text, document jsonb, prompt_version, created_at, unique(user_id, provider))`. RLS owner-only.
 
 ## Testing

@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "source": {
+    "provider": "claude",
+    "generated_at": "2026-01-01T12:00:00Z",
+    "extraction_id": "{{EXTRACTION_ID}}",
+    "chunk": {
+      "index": 1,
+      "total": 3
+    }
+  },
+  "attributes": [
+    {
+      "id": "interest-music",
+      "category": "interest",
+      "label": "Music",
+      "value": "Listens to ambient music.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.8,
+      "status": "proposed",
+      "visibility": "private"
+    }
+  ]
+}

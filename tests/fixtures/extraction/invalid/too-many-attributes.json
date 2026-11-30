@@ -1,0 +1,986 @@
+{
+  "schema_version": "1.0",
+  "source": {
+    "provider": "claude",
+    "generated_at": "2026-01-01T12:00:00Z",
+    "extraction_id": "{{EXTRACTION_ID}}"
+  },
+  "attributes": [
+    {
+      "id": "interest-item-0",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-1",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-2",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-3",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-4",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-5",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-6",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-7",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-8",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-9",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-10",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-11",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-12",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-13",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-14",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-15",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-16",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-17",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-18",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-19",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-20",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-21",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-22",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-23",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-24",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-25",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-26",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-27",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-28",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-29",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-30",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-31",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-32",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-33",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-34",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-35",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-36",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-37",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-38",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-39",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-40",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-41",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-42",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-43",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-44",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-45",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-46",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-47",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-48",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-49",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-50",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-51",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-52",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-53",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-54",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-55",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-56",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-57",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-58",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-59",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    },
+    {
+      "id": "interest-item-60",
+      "category": "interest",
+      "label": "Folklore",
+      "value": "Likes reading folk tales.",
+      "evidence": [
+        {
+          "provider": "claude",
+          "kind": "observation",
+          "text": "Synthetic evidence for tests."
+        }
+      ],
+      "confidence": 0.7,
+      "status": "proposed",
+      "visibility": "private"
+    }
+  ]
+}
