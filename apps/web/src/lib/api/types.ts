@@ -304,3 +304,79 @@ export interface AttributeUpdate {
   visibility?: "private" | "public";
   confirm_public?: boolean;
 }
+
+// ---- Expression Studio (spec 06) --------------------------------------------------------------
+
+export type CardClaimState = "current" | "changed" | "removed";
+
+export interface CardRecord {
+  id: string;
+  lens: string;
+  version: number;
+  revision: number;
+  visibility: "private";
+  origin: "generated" | "edited" | "regenerated";
+  identity_revision: number;
+  identity_hash: string;
+  snapshot_id: string | null;
+  variant: number;
+  content: import("@untold/card-renderer").CardContent;
+  content_hash: string;
+  freshness: "current" | "outdated";
+  claim_states: Record<string, CardClaimState>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CardList {
+  identity_revision: number;
+  eligible_count: number;
+  minimum: number;
+  limit: number;
+  cards: CardRecord[];
+}
+
+export interface CardGenerateResult {
+  identity_revision: number;
+  created: CardRecord[];
+  existing: number;
+  remaining: number;
+}
+
+export interface CardEdit {
+  expected_version: number;
+  title?: string;
+  description?: string;
+  claim_ids?: string[];
+  art?: { palette?: string; motif?: string; composition?: string };
+}
+
+export interface CardRegenerate {
+  expected_version: number;
+  expected_identity_revision: number;
+  variant?: number;
+  replace_my_text?: boolean;
+}
+
+export interface CardRevisionSummary {
+  revision: number;
+  origin: string;
+  identity_revision: number;
+  identity_hash: string;
+  snapshot_id: string | null;
+  variant: number;
+  content_hash: string;
+  title: string;
+  created_at: string;
+}
+
+export interface CardRevision extends CardRevisionSummary {
+  content: CardRecord["content"];
+}
+
+export interface CardClaimProvenance {
+  attribute_id: string;
+  state: CardClaimState;
+  support: string | null;
+  sources: IdentitySource[];
+}

@@ -118,6 +118,7 @@ class PublicPreview(BaseModel):
 
 
 class EraseResult(BaseModel):
+    cards_deleted: int = 0
     snapshots_deleted: int
     revisions_deleted: int
     attributes_deleted: int

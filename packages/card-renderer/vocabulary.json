@@ -1,0 +1,11 @@
+{
+  "palettes": ["ember", "moonlit", "verdigris", "violet", "bone", "tide", "rust", "ink"],
+  "motifs": ["moon", "keyhole", "candle", "mirror", "thread", "lantern", "door", "compass"],
+  "compositions": ["centered", "framed", "ledger"],
+  "claimKinds": ["stated", "observed", "inferred"],
+  "formats": {
+    "portrait": { "width": 900, "height": 1260 },
+    "square": { "width": 1080, "height": 1080 },
+    "story": { "width": 1080, "height": 1920 }
+  }
+}

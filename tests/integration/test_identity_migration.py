@@ -420,7 +420,12 @@ def test_erase_removes_only_the_callers_identity(two):
         snapshot(two, uid)
     with acting_as(two, "authenticated", A):
         result = two.execute("select public.identity_erase()").fetchone()[0]
-    assert result == {"snapshots_deleted": 1, "revisions_deleted": 1, "attributes_deleted": 1}
+    assert result == {
+        "cards_deleted": 0,
+        "snapshots_deleted": 1,
+        "revisions_deleted": 1,
+        "attributes_deleted": 1,
+    }
     for table in ("identity_attributes", "identity_snapshots", "identity_revisions",
                   "identity_attribute_history", "identity_profiles"):  # fmt: skip
         assert count(two, table, f"user_id = '{A}'") == 0, table

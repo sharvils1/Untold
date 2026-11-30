@@ -315,3 +315,14 @@ def insert_snapshot(
 
 def erase(conn: psycopg.Connection) -> dict[str, int]:
     return conn.execute("select public.identity_erase()").fetchone()[0]
+
+
+def snapshot_id_by_hash(
+    conn: psycopg.Connection, user_id: uuid.UUID, digest: str
+) -> uuid.UUID | None:
+    row = conn.execute(
+        "select id from public.identity_snapshots where user_id = %s and content_hash = %s"
+        " order by version desc limit 1",
+        [user_id, digest],
+    ).fetchone()
+    return row[0] if row else None

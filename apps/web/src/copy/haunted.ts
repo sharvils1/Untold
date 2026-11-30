@@ -17,6 +17,7 @@ export const navSignedIn = [
   { href: "/", label: "The mirror" },
   { href: "/app", label: "Your reflection" },
   { href: "/app/identity", label: "Identity" },
+  { href: "/app/studio", label: "Studio" },
 ] as const;
 
 export const hero = {
@@ -256,4 +257,43 @@ export const identityCopy = {
   },
   publicNote:
     "Public here means eligible. Nothing is shown to anyone else yet. You will choose what to publish later.",
+} as const;
+
+export const studioCopy = {
+  eyebrow: "Expression Studio",
+  title: "Your reflections, made into cards",
+  lead: "Each card is built only from what you confirmed in your identity. The mirror arranges your own words. It adds nothing about you, and nothing here is shared.",
+  private: "Private. Only you can see this.",
+  insufficient: {
+    title: "The mirror needs more of you",
+    text: "Cards are made from the statements you have kept in your identity. Keep at least two, then come back.",
+    compare: "Compare your assistants",
+    write: "Write your own",
+  },
+  none: {
+    title: "No cards yet",
+    text: "Your identity is ready. Ask the mirror to arrange what you kept into cards. This reads your identity and changes nothing in it.",
+  },
+  generate: "Conjure cards",
+  generateMore: "Conjure more cards",
+  nothingNew: "Nothing new to make from your identity right now.",
+  made: (n: number) => (n === 1 ? "One card made." : `${n} cards made.`),
+  outdated: "Out of date",
+  outdatedHelp:
+    "Something this card is built from was changed or removed after it was made. The card still shows what it showed. Regenerate it to bring it up to date.",
+  kinds: {
+    stated: "In your words",
+    observed: "Observed by an assistant, confirmed by you",
+    inferred: "Inferred by an assistant, confirmed by you",
+  },
+  kindShort: { stated: "Your words", observed: "Observed", inferred: "Inferred" },
+  written: "Written by you",
+  engine: "Arranged from your claims",
+  claimState: {
+    current: "Matches your identity",
+    changed: "Changed in your identity since",
+    removed: "Removed from your identity",
+  },
+  formats: { portrait: "Portrait", square: "Square", story: "Story" },
+  limit: "You have as many cards as the studio can hold. Delete one to make room.",
 } as const;

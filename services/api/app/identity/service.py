@@ -7,6 +7,7 @@ transaction. Logs never contain labels, values or evidence.
 """
 
 import uuid
+from dataclasses import dataclass
 
 from app.auth.verifier import AuthUser
 from app.db.pool import Database
@@ -360,6 +361,37 @@ def save_snapshot(database: Database, user: AuthUser, expected_revision: int) ->
         created = repository.get_snapshot(conn, uid, snapshot_id)
     assert created is not None
     return SnapshotResult(status="created", snapshot=created)
+
+
+# ---- read access for other modules (cards, spec 06) ----------------------------------------
+
+
+@dataclass(frozen=True)
+class IdentityState:
+    revision: int
+    attributes: list[AttributeOut]  # active only
+    content_hash: str  # what a snapshot of this state would hash to
+    snapshot_id: uuid.UUID | None  # an existing snapshot with that hash, if the user saved one
+
+
+def identity_state(conn, user_id: uuid.UUID, lock: bool = False) -> IdentityState:
+    """The identity as it is now, read inside the caller's transaction. Read-only: with `lock`
+    it holds the per-user identity lock (so the revision cannot move) and creates nothing but
+    the empty profile row that every identity write already creates."""
+    revision = (
+        repository.ensure_and_lock_profile(conn, user_id)
+        if lock
+        else repository.current_revision(conn, user_id)
+    )
+    rows = repository.list_attributes(conn, user_id)
+    content = snapshot.build_content([r.model_dump() | {"attr_key": r.key} for r in rows])
+    digest = snapshot.content_hash(content)
+    return IdentityState(
+        revision=revision,
+        attributes=[r for r in rows if r.status != "removed"],
+        content_hash=digest,
+        snapshot_id=repository.snapshot_id_by_hash(conn, user_id, digest),
+    )
 
 
 # ---- erase ---------------------------------------------------------------------------------

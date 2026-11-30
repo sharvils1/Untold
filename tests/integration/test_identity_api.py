@@ -572,7 +572,12 @@ def test_erase_needs_confirmation_and_removes_only_the_identity(two_sources):
     assert post(s, "/api/identity/erase", {"confirm": False}).status_code == 422
     r = post(s, "/api/identity/erase", {"confirm": True})
     assert r.status_code == 200
-    assert r.json() == {"snapshots_deleted": 1, "revisions_deleted": 1, "attributes_deleted": 1}
+    assert r.json() == {
+        "cards_deleted": 0,
+        "snapshots_deleted": 1,
+        "revisions_deleted": 1,
+        "attributes_deleted": 1,
+    }
     assert identity(s) == {"revision": 0, "attributes": [], "removed": [], "latest_snapshot": None}
     assert len(identity(s, B)["attributes"]) == 1
     assert count(s, "discoveries") > 0  # imports are not identity

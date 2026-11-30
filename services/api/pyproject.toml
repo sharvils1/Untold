@@ -41,3 +41,4 @@ select = ["E", "F", "I", "UP", "B"]
 "app/extraction/prompt.py" = ["E501"]  # prompt prose is one paragraph per line
 "../../tests/**" = ["E501"]  # long inline SQL strings in tests
 "../../tests/integration/test_identity_api.py" = ["F811"]  # fixtures imported by name
+"../../tests/integration/test_cards_api.py" = ["F811"]  # fixtures imported by name

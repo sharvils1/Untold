@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.cards.routes import router as cards_router
 from app.config import Settings, get_settings
 from app.errors import register_error_handlers
 from app.extraction.routes import router as extraction_router
@@ -42,6 +43,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(review_router)
     app.include_router(reconciliation_router)
     app.include_router(identity_router)
+    app.include_router(cards_router)
     log.info(
         "Configuration loaded (app_env=%s, log_level=%s)", settings.app_env, settings.log_level
     )

@@ -8,6 +8,14 @@ import { readPublicConfig } from "@/lib/config";
 import { createServerSupabase } from "@/lib/supabase/server";
 import type {
   AttributeUpdate,
+  CardClaimProvenance,
+  CardEdit,
+  CardGenerateResult,
+  CardList,
+  CardRecord,
+  CardRegenerate,
+  CardRevision,
+  CardRevisionSummary,
   Decision,
   DeleteResult,
   Discovery,
@@ -153,4 +161,29 @@ export const api = {
       method: "PATCH",
       body: decision,
     }),
+  getCards: () => request<CardList>("/api/cards"),
+  generateCards: (expectedIdentityRevision: number) =>
+    request<CardGenerateResult>("/api/cards/generate", {
+      method: "POST",
+      body: { expected_identity_revision: expectedIdentityRevision },
+    }),
+  getCard: (id: string) => request<CardRecord>(`/api/cards/${encodeURIComponent(id)}`),
+  getCardProvenance: (id: string) =>
+    request<{ claims: CardClaimProvenance[] }>(`/api/cards/${encodeURIComponent(id)}/provenance`),
+  getCardRevisions: (id: string) =>
+    request<CardRevisionSummary[]>(`/api/cards/${encodeURIComponent(id)}/revisions`),
+  getCardRevision: (id: string, revision: number) =>
+    request<CardRevision>(`/api/cards/${encodeURIComponent(id)}/revisions/${revision}`),
+  editCard: (id: string, body: CardEdit) =>
+    request<CardRecord>(`/api/cards/${encodeURIComponent(id)}`, { method: "PATCH", body }),
+  regenerateCard: (id: string, body: CardRegenerate) =>
+    request<{ status: "created" | "unchanged"; card: CardRecord; dropped: string[] }>(
+      `/api/cards/${encodeURIComponent(id)}/regenerate`,
+      { method: "POST", body },
+    ),
+  deleteCard: (id: string) =>
+    request<{ deleted: boolean; revisions_deleted: number }>(
+      `/api/cards/${encodeURIComponent(id)}`,
+      { method: "DELETE" },
+    ),
 };
