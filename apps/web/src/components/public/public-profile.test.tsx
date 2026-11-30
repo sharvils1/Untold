@@ -79,3 +79,12 @@ describe("PublicProfileView", () => {
     expect(screen.queryAllByRole("link")).toHaveLength(0);
   });
 });
+
+describe("PublicProfileView inside a page (preview)", () => {
+  it("keeps the page outline: no second h1, levels only go down", () => {
+    render(<PublicProfileView profile={publicFixture()} preview />);
+    expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
+    expect(screen.getByRole("heading", { level: 3, name: "Ghost Writer" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 4, name: /what they say/i })).toBeInTheDocument();
+  });
+});

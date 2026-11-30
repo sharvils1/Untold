@@ -75,7 +75,7 @@ export function PublicProfileView({
             </div>
             <Stack gap="sm" className="items-center">
               <Eyebrow>{publicCopy.eyebrow}</Eyebrow>
-              <Heading as="h1" size="title" id="profile-name">
+              <Heading as={preview ? "h3" : "h1"} size="title" id="profile-name">
                 {name}
               </Heading>
               {profile.display_name ? (
@@ -114,14 +114,14 @@ export function PublicProfileView({
         <Section>
           <Container>
             <div className="mx-auto grid max-w-5xl gap-10">
-              <Heading as="h2" size="heading">
+              <Heading as={preview ? "h4" : "h2"} size="heading">
                 {publicCopy.attributes}
               </Heading>
               <div className="grid gap-8 md:grid-cols-2">
                 {groups.map((g) => (
                   <section key={g.key} aria-labelledby={`group-${g.key}`}>
                     <Heading
-                      as="h3"
+                      as={preview ? "h4" : "h3"}
                       size="subheading"
                       id={`group-${g.key}`}
                       className="text-accent"
@@ -148,7 +148,7 @@ export function PublicProfileView({
         <Section>
           <Container>
             <div className="mx-auto grid max-w-5xl gap-8">
-              <Heading as="h2" size="heading">
+              <Heading as={preview ? "h4" : "h2"} size="heading">
                 {publicCopy.cards}
               </Heading>
               <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -169,7 +169,7 @@ export function PublicProfileView({
         <Section>
           <Container>
             <div className="mx-auto max-w-3xl rounded-card border border-border bg-surface-raised p-6 text-center">
-              <Heading as="h2" size="subheading">
+              <Heading as={preview ? "h4" : "h2"} size="subheading">
                 {publicCopy.cta.title}
               </Heading>
               <Text tone="muted" size="small" className="mt-2">

@@ -47,3 +47,9 @@ Supabase's built-in `authenticator` role is also a member of `service_role`, so 
 3. `supabase start`, then `supabase db reset` (applies from scratch) and run the same migration again with `supabase migration up` to confirm re-runs.
 4. Re-run the checks in the evidence doc against the real stack: signup through Supabase Auth creates a profile, and PostgREST requests with a real user JWT see only that user's row.
 5. For a hosted project, use `supabase link` and `supabase db push`, after backing up.
+
+## Public profiles and the `anon` role (spec 09, migration 0012)
+
+Public pages are read through `public.public_profile_view(handle)` and `public.public_profile_avatar(handle)`. Both are `SECURITY DEFINER`, execute-granted to `anon`, `authenticated` and `service_role`, and select an explicit allowlist. `anon` has no privilege on any table.
+
+The API opens public reads with `set local role anon`. **The role in `DATABASE_URL` must therefore be allowed to switch to `anon` as well as `authenticated`** (`grant anon to <login role>;`). This is a manual step on a real project, like creating the login role itself; it is in the test shim (`tests/integration/sql/supabase_shim.sql`) but cannot be in a migration. Without it every public profile read fails (the API answers 503), and nothing private is exposed. Not yet done on a real Supabase project.

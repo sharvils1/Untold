@@ -64,6 +64,10 @@ depth. The Python serializer repeats the attribute rule on the way out.
 
 - `/u/[handle]` Server Component, `dynamic = "force-dynamic"`, `generateMetadata` from the body,
   `robots: noindex`. No auth call is needed; the page works signed out.
+- `proxy.ts` asks the API before rendering `/u/{handle}` and answers a real HTTP 404 for an unpublished,
+  unknown or invalid handle. Reason: the app's root loading boundary makes a Server Component that
+  calls `notFound()` stream with status 200 (a soft 404). Found in browser QA. It sends no credentials
+  and falls through to the page's own error state if the API cannot be reached.
 - `/u/[handle]/avatar` route handler proxies the avatar from the API with `Cache-Control: no-cache`.
 - `/app/publish` publish studio: handle, field choices, card and avatar picking, preview, confirm,
   unpublish. Server actions call the typed client.
