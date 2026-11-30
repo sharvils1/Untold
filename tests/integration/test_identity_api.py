@@ -574,6 +574,8 @@ def test_erase_needs_confirmation_and_removes_only_the_identity(two_sources):
     assert r.status_code == 200
     assert r.json() == {
         "cards_deleted": 0,
+        "proposals_deleted": 0,
+        "avatars_deleted": 0,
         "snapshots_deleted": 1,
         "revisions_deleted": 1,
         "attributes_deleted": 1,

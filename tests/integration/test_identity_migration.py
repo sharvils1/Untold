@@ -422,6 +422,8 @@ def test_erase_removes_only_the_callers_identity(two):
         result = two.execute("select public.identity_erase()").fetchone()[0]
     assert result == {
         "cards_deleted": 0,
+        "proposals_deleted": 0,
+        "avatars_deleted": 0,
         "snapshots_deleted": 1,
         "revisions_deleted": 1,
         "attributes_deleted": 1,
