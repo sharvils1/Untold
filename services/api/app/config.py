@@ -177,6 +177,41 @@ class OpenAISettings(_Base):
     openai_image_model: str
 
 
+class AISettings(_Base):
+    """AI expression settings (spec 07). Everything is optional: a missing key or model switches
+    that feature off (reported by /api/ai/status) and never stops the API. Limits are per user
+    unless stated. The key is a SecretStr and is read only by the provider adapter.
+    """
+
+    openai_api_key: SecretStr | None = None
+    openai_text_model: str | None = None
+    openai_image_model: str | None = None
+    openai_base_url: str = "https://api.openai.com/v1"
+    ai_text_timeout: float = Field(default=60.0, ge=1, le=300)
+    ai_image_timeout: float = Field(default=150.0, ge=1, le=600)
+    ai_image_size: str = Field(default="1024x1024", pattern=r"^\d{3,4}x\d{3,4}$")
+    ai_image_quality: Literal["low", "medium", "high"] = "low"
+    ai_per_minute: int = Field(default=3, ge=1, le=60)
+    ai_per_hour: int = Field(default=5, ge=1, le=1000)
+    ai_per_day: int = Field(default=20, ge=1, le=10000)
+    ai_text_per_hour: int = Field(default=20, ge=1, le=1000)
+    ai_daily_image_ceiling: int = Field(default=200, ge=1, le=1_000_000)
+    ai_max_avatars: int = Field(default=12, ge=1, le=100)
+
+    @field_validator("openai_base_url")
+    @classmethod
+    def _base(cls, v: str) -> str:
+        return _check_https_url(v).rstrip("/")
+
+    @property
+    def text_enabled(self) -> bool:
+        return self.openai_api_key is not None and bool(self.openai_text_model)
+
+    @property
+    def image_enabled(self) -> bool:
+        return self.openai_api_key is not None and bool(self.openai_image_model)
+
+
 def _convert(scope: str, e: ValidationError) -> ConfigError:
     problems = []
     for err in e.errors(include_input=False, include_url=False):
@@ -212,3 +247,7 @@ def get_database_settings(env_file: Path | None = DEFAULT_ENV_FILE) -> DatabaseS
 
 def get_openai_settings(env_file: Path | None = DEFAULT_ENV_FILE) -> OpenAISettings:
     return _load(OpenAISettings, "openai", env_file)
+
+
+def get_ai_settings(env_file: Path | None = DEFAULT_ENV_FILE) -> AISettings:
+    return _load(AISettings, "ai", env_file)
