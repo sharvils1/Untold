@@ -20,7 +20,10 @@ export function MirrorFrame({ className, children, ...rest }: MirrorFrameProps) 
       )}
       {...rest}
     >
-      <div aria-hidden="true" className="untold-fog pointer-events-none absolute inset-0 -z-10" />
+      <div
+        aria-hidden="true"
+        className="untold-fog pointer-events-none absolute -inset-[10%] -z-10"
+      />
       <div aria-hidden="true" className="untold-glint pointer-events-none absolute inset-0" />
       <div className="relative">{children}</div>
     </div>

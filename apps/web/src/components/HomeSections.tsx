@@ -66,7 +66,7 @@ export function Journey() {
             {journey.lead}
           </Text>
         </Stack>
-        <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {journey.steps.map((step, index) => (
             <li key={step.name}>
               <Card className="h-full">
@@ -132,6 +132,7 @@ export function CardPreview() {
           <IdentityCardFrame label="Identity card placeholder">
             <EmptyState
               className="h-full justify-center border-0 bg-transparent"
+              headingLevel="h3"
               title={cardPreview.emptyTitle}
               description={cardPreview.emptyText}
             />

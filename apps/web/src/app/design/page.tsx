@@ -116,6 +116,7 @@ export default function DesignPage() {
               </Card>
               <IdentityCardFrame label="Empty identity card frame">
                 <EmptyState
+                  headingLevel="h3"
                   className="h-full justify-center border-0 bg-transparent"
                   title="No card yet"
                   description="The frame lays out whatever the card renderer provides."
@@ -129,9 +130,17 @@ export default function DesignPage() {
               Loading, error and empty states
             </Heading>
             <div className="grid gap-4 md:grid-cols-3">
-              <LoadingState description="This is a static example." />
-              <ErrorState title="Something went wrong" description="This is a static example." />
-              <EmptyState title="Nothing here yet" description="This is a static example." />
+              <LoadingState headingLevel="h3" description="This is a static example." />
+              <ErrorState
+                headingLevel="h3"
+                title="Something went wrong"
+                description="This is a static example."
+              />
+              <EmptyState
+                headingLevel="h3"
+                title="Nothing here yet"
+                description="This is a static example."
+              />
             </div>
           </Stack>
         </Stack>

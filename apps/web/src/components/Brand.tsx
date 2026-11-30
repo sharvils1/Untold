@@ -5,7 +5,7 @@ export function Brand() {
   return (
     <Link
       href="/"
-      className="inline-flex items-center gap-2 rounded-pill font-display text-xl tracking-[0.2em] text-text focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+      className="inline-flex min-h-11 items-center gap-2 rounded-pill font-display text-xl tracking-[0.2em] text-text focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
     >
       <svg
         aria-hidden="true"

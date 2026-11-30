@@ -29,7 +29,7 @@ export interface ResponsiveNavProps {
 }
 
 const linkClass =
-  "rounded-pill px-4 py-2 text-sm font-medium text-muted transition-colors duration-200 " +
+  "inline-flex min-h-11 items-center rounded-pill px-4 text-sm font-medium text-muted transition-colors duration-200 " +
   "hover:text-text aria-[current=page]:text-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 /** Inline links from md up; a disclosure menu below md. Escape closes and returns focus. */
@@ -87,7 +87,7 @@ export function ResponsiveNav({ items, currentPath, label, linkComponent }: Resp
               href={item.href}
               aria-current={current(item.href)}
               onClick={() => setOpen(false)}
-              className={cn(linkClass, "block")}
+              className={cn(linkClass, "w-full")}
             >
               {item.label}
             </Link>
@@ -111,7 +111,7 @@ export function AppShell({ brand, nav, footer, children }: AppShellProps) {
     <div className="flex min-h-dvh flex-col">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-pill focus:bg-accent focus:px-4 focus:py-2 focus:text-on-accent"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-pill focus:bg-accent focus:px-4 focus:py-2 focus:text-on-accent focus:outline-2 focus:outline-offset-2 focus:outline-text"
       >
         Skip to content
       </a>

@@ -4,7 +4,9 @@ Environment: Windows, PowerShell, Node 22.18.0, pnpm 10.15.0.
 
 ## Verification level
 
-Typecheck, lint, format, unit/component tests and the production build all ran and passed. The production server was also started and four routes were requested over HTTP. **Not done:** no browser was used, so layouts at real viewport sizes, focus rings, the mobile menu in a real browser, and motion have **not been checked visually**. There is no Playwright test yet (E2E starts at task 1.7). Real Supabase integration is still outstanding (tasks 1.4 and 1.5), and no part of this task touches it.
+Typecheck, lint, format, unit/component tests and the production build all ran and passed. The production server was also started and four routes were requested over HTTP. The first pass used no browser. A follow-up visual QA pass in Microsoft Edge (see [Visual QA pass](#visual-qa-pass)) covered five viewport widths, keyboard use, reduced motion and fonts. There is no Playwright E2E suite yet (it starts at task 1.7). Real Supabase integration is still outstanding (tasks 1.4 and 1.5), and no part of this task touches it.
+
+Note: the font, navigation and accessibility details below were superseded by the QA pass. Fonts are now bundled locally, `/design` is no longer in the navigation, and the test count is 50.
 
 ## What was built
 
@@ -83,3 +85,74 @@ Skip link, `banner`/`main`/`contentinfo` landmarks, `aria-current`, visible focu
 - Playwright E2E (task 1.7 and later).
 - Reveal animation with a skip control (spec 12.7). The only motion present is decorative CSS.
 - `card-renderer`, `identity-schema` packages (still empty directories).
+
+## Visual QA pass
+
+Browser: Microsoft Edge 158.0.4370.45 (installed copy), driven by `playwright-core` 1.65.1 against `next start` on the production build. Script: `apps/web/qa/visual-qa.mjs` (`pnpm --filter web qa:visual [baseUrl] [outDir]`). It writes screenshots and `qa-report.json`, and exits non-zero on any hard check failure. This is a QA tool, not the E2E suite.
+
+Viewports: 1440x900, 1280x800, 768x1024, 390x844, 360x740.
+
+### What the script checks at every width
+
+Horizontal overflow; web fonts reaching the `loaded` state; mirror-frame and card dimensions; heading outline (exactly one `h1`, no skipped levels); visible link and button height at least 40px; rendered text contrast (nearest opaque background, 4.5:1 or 3:1 for 24px and up); nav mode (menu button below 768px, inline links from 768px); mobile menu `aria-expanded`, Escape closes it and focus returns to the toggle; every Tab stop shows an outline and the skip link comes first; skip link moves to `#main`; CTA hover changes the background; `/design` renders with `noindex` and no overflow; with `reducedMotion: "reduce"` the fog, glint and rise animations compute to `none` (and without it the fog animates); no console errors, failed requests or requests to any other host.
+
+### Findings and fixes
+
+| # | Finding (how it was found) | Fix |
+|---|---|---|
+| 1 | Hard vertical seam inside the mirror glass near its right edge, at 1440, 1280 and 768 (screenshots). Cause: the fog layer is exactly the frame size and its drift animation translates it by 4%, exposing its edge. | Fog layer overscans the frame (`-inset-[10%]`) in `MirrorFrame`. |
+| 2 | "No card yet" was an `h2` inside the "Built from what you keep." `h2` section; the same in `/design`, where state examples were `h2` under `h2` section titles (heading outline in the report). | `LoadingState`, `ErrorState`, `EmptyState` take `headingLevel` (default `h2`); the landing card and `/design` examples use `h3`. A new web test that walks the outline failed before the fix and passes after. |
+| 3 | Nav links were 33px tall and the brand link 28px (target-size check). They passed WCAG 2.2 AA (24px) but were below the 44px used by every other control. | Nav links and the brand link get `min-h-11`; mobile menu links fill the row. |
+| 4 | Console error on load: `/favicon.ico` 404 (console listener; confirmed with a direct request). | `src/app/icon.svg` (gold arch on navy). The page now declares `/icon.svg`, so the browser no longer requests `/favicon.ico`. The icon's two colours are literal hex values because CSS variables do not apply in a favicon. |
+| 5 | Journey grid at 1280 and 1440 showed 3 + 3 + 1, leaving "Share" alone (screenshot). | `lg:grid-cols-4` gives 4 + 3. |
+| 6 | Skip link on focus had only the browser's default 1px outline (Tab-stop check). | Explicit 2px `outline-text` with offset. |
+
+Not a defect: the first run reported a Tab stop with no outline after the CTA. That was `<body>`. Past the last focusable element focus leaves the page. The script now stops there.
+
+### Final run (after fixes)
+
+`qa exit=0`, `failures: []` at all five widths.
+
+| Width | Nav | Mirror (px) | Card (px) | Tab order |
+|---|---|---|---|---|
+| 1440 | inline links | 448x516 | 384x538 | Skip to content, UNTOLD, The mirror, The journey, See how the mirror works |
+| 1280 | inline links | 448x516 | 384x538 | same |
+| 768 | inline links | 448x516 | 384x538 | same |
+| 390 | menu button | 350x420 | 350x490 | Skip to content, UNTOLD, Menu, See how the mirror works |
+| 360 | menu button | 320x420 | 320x448 | same |
+
+At every width: no overflow, no text below the contrast threshold, no target under 40px, fonts `display` and `body` loaded, no external requests, and reduced motion leaves all three animations `none`. Heading outline on `/`: h1, then h2 journey with seven h3 steps, h2 promises with three h3, h2 card section with h3 "No card yet".
+
+### Design reference route
+
+`/design` is removed from the navigation (`src/copy/haunted.ts`). It is still built and served, and still has `robots: { index: false }`; the browser check confirmed `<meta name="robots" content="noindex">`. Tests assert no rendered link points to it and that its metadata keeps `index: false`. Anyone with the URL can still open it. It contains no user data.
+
+### Fonts
+
+`next/font/google` is replaced by `next/font/local` with bundled Fraunces and Inter variable WOFF2 files (Latin subset, SIL OFL 1.1, licences committed; see `apps/web/src/fonts/README.md`). Evidence that the build does not download fonts:
+
+- Source has 0 references to `next/font/google`, `fonts.googleapis` or `fonts.gstatic`; the build output in `.next` has 0 as well.
+- `next build` succeeded after deleting `.next`, with `HTTP_PROXY` and `HTTPS_PROXY` set to a closed port (`127.0.0.1:9`). This supports the result but is not proof on its own, since Next may not route every request through the proxy. The source and output checks above are the main evidence.
+- The build emits `fraunces_latin_wght_normal-*.woff2` and `inter_latin_wght_normal-*.woff2` under `.next/static/media`, and the browser loaded both from the local server with no requests to any other host.
+
+Trade-off: only the Latin subset ships, so other scripts fall back to system fonts.
+
+### Screenshots (committed)
+
+`docs/kiro-usage/screenshots/task-1.6-qa/`: `desktop-1440-home-fold.png`, `desktop-1440-home-full.png`, `desktop-1440-skip-link-focus.png`, `desktop-1440-cta-focus-hover.png`, `mobile-390-home-fold.png`, `mobile-390-menu-open.png`, `mobile-360-home-full.png`, `qa-report.json`. The script also produces laptop, tablet and `/design` captures; they were reviewed but not committed, to keep the repository small.
+
+### Regression after the QA pass
+
+| Command | Result |
+|---|---|
+| `pnpm typecheck` | `packages/ui` Done, `apps/web` Done |
+| `pnpm lint` | Done for both, 0 problems |
+| `pnpm format:check` | `All matched files use Prettier code style!` |
+| `pnpm test` | `packages/ui` **40 passed**, `apps/web` **10 passed** (50 total) |
+| `pnpm build` (no `.next`, proxy blocked) | compiled; routes `/`, `/_not-found`, `/design`, `/icon.svg` |
+| Browser QA | exit 0, no failures |
+| Backend | not re-run: this pass changed no shared or backend configuration (only `apps/web`, `packages/ui`, `.gitignore`, the lockfile and docs). The last run was 358 passed, 2 skipped. |
+
+### Still not checked
+
+Real devices and touch input; Safari and Firefox; Windows High Contrast / forced colours; screen readers (NVDA, VoiceOver); 200% zoom and text spacing. The contrast check is a heuristic over solid backgrounds. Text over the mirror's gradient was checked by eye only.

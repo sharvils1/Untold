@@ -1,0 +1,460 @@
+{
+  "base": "http://localhost:3111",
+  "viewports": {
+    "desktop-1440": {
+      "fonts": {
+        "loaded": [
+          "display",
+          "body"
+        ],
+        "unloaded": [
+          "display Fallback",
+          "body Fallback"
+        ],
+        "h1Family": "display, \"display Fallback\", \"Iowan Old Style\", \"Palatino Linotype\", Georgia, serif, \"Iowan Old Style\", \"Palatino Linotype\", Georgia, serif",
+        "bodyFamily": "body, \"body Fallback\", ui-sans-serif, system-ui, \"Segoe UI\", sans-serif, ui-sans-serif, system-ui, \"Segoe UI\", sans-serif"
+      },
+      "overflow": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440
+      },
+      "mirror": {
+        "width": 448,
+        "height": 516,
+        "ratio": 1.15
+      },
+      "card": {
+        "width": 384,
+        "height": 538,
+        "ratio": 1.4
+      },
+      "headings": [
+        "h1:Step in front of the mirror.",
+        "h2:Seven steps from a whisper to ",
+        "h3:Approach",
+        "h3:Summon",
+        "h3:Reflect",
+        "h3:Reveal",
+        "h3:Claim",
+        "h3:Express",
+        "h3:Share",
+        "h2:Three promises",
+        "h3:You decide",
+        "h3:Private by default",
+        "h3:Backed by evidence",
+        "h2:Built from what you keep.",
+        "h3:No card yet"
+      ],
+      "smallTargets": [],
+      "lowContrast": [],
+      "navMode": "inline-links",
+      "tabOrder": [
+        {
+          "text": "Skip to content",
+          "outline": "solid 2px",
+          "inViewport": true
+        },
+        {
+          "text": "UNTOLD",
+          "outline": "solid 2px",
+          "inViewport": true
+        },
+        {
+          "text": "The mirror",
+          "outline": "solid 2px",
+          "inViewport": true
+        },
+        {
+          "text": "The journey",
+          "outline": "solid 2px",
+          "inViewport": true
+        },
+        {
+          "text": "See how the mirror works",
+          "outline": "solid 2px",
+          "inViewport": true
+        }
+      ],
+      "skipLinkTarget": "#main",
+      "ctaBackground": {
+        "rest": "rgb(201, 164, 92)",
+        "hover": "rgb(221, 187, 117)"
+      },
+      "design": {
+        "robots": "noindex",
+        "overflow": false
+      },
+      "reducedMotion": {
+        ".untold-fog": "none",
+        ".untold-glint": "none",
+        ".untold-rise": "none"
+      },
+      "consoleProblems": [],
+      "failedRequests": [],
+      "externalHosts": []
+    },
+    "laptop-1280": {
+      "fonts": {
+        "loaded": [
+          "display",
+          "body"
+        ],
+        "unloaded": [
+          "display Fallback",
+          "body Fallback"
+        ],
+        "h1Family": "display, \"display Fallback\", \"Iowan Old Style\", \"Palatino Linotype\", Georgia, serif, \"Iowan Old Style\", \"Palatino Linotype\", Georgia, serif",
+        "bodyFamily": "body, \"body Fallback\", ui-sans-serif, system-ui, \"Segoe UI\", sans-serif, ui-sans-serif, system-ui, \"Segoe UI\", sans-serif"
+      },
+      "overflow": {
+        "scrollWidth": 1280,
+        "clientWidth": 1280
+      },
+      "mirror": {
+        "width": 448,
+        "height": 516,
+        "ratio": 1.15
+      },
+      "card": {
+        "width": 384,
+        "height": 538,
+        "ratio": 1.4
+      },
+      "headings": [
+        "h1:Step in front of the mirror.",
+        "h2:Seven steps from a whisper to ",
+        "h3:Approach",
+        "h3:Summon",
+        "h3:Reflect",
+        "h3:Reveal",
+        "h3:Claim",
+        "h3:Express",
+        "h3:Share",
+        "h2:Three promises",
+        "h3:You decide",
+        "h3:Private by default",
+        "h3:Backed by evidence",
+        "h2:Built from what you keep.",
+        "h3:No card yet"
+      ],
+      "smallTargets": [],
+      "lowContrast": [],
+      "navMode": "inline-links",
+      "tabOrder": [
+        {
+          "text": "Skip to content",
+          "outline": "solid 2px",
+          "inViewport": true
+        },
+        {
+          "text": "UNTOLD",
+          "outline": "solid 2px",
+          "inViewport": true
+        },
+        {
+          "text": "The mirror",
+          "outline": "solid 2px",
+          "inViewport": true
+        },
+        {
+          "text": "The journey",
+          "outline": "solid 2px",
+          "inViewport": true
+        },
+        {
+          "text": "See how the mirror works",
+          "outline": "solid 2px",
+          "inViewport": true
+        }
+      ],
+      "design": {
+        "robots": "noindex",
+        "overflow": false
+      },
+      "reducedMotion": {
+        ".untold-fog": "none",
+        ".untold-glint": "none",
+        ".untold-rise": "none"
+      },
+      "consoleProblems": [],
+      "failedRequests": [],
+      "externalHosts": []
+    },
+    "tablet-768": {
+      "fonts": {
+        "loaded": [
+          "display",
+          "body"
+        ],
+        "unloaded": [
+          "display Fallback",
+          "body Fallback"
+        ],
+        "h1Family": "display, \"display Fallback\", \"Iowan Old Style\", \"Palatino Linotype\", Georgia, serif, \"Iowan Old Style\", \"Palatino Linotype\", Georgia, serif",
+        "bodyFamily": "body, \"body Fallback\", ui-sans-serif, system-ui, \"Segoe UI\", sans-serif, ui-sans-serif, system-ui, \"Segoe UI\", sans-serif"
+      },
+      "overflow": {
+        "scrollWidth": 768,
+        "clientWidth": 768
+      },
+      "mirror": {
+        "width": 448,
+        "height": 516,
+        "ratio": 1.15
+      },
+      "card": {
+        "width": 384,
+        "height": 538,
+        "ratio": 1.4
+      },
+      "headings": [
+        "h1:Step in front of the mirror.",
+        "h2:Seven steps from a whisper to ",
+        "h3:Approach",
+        "h3:Summon",
+        "h3:Reflect",
+        "h3:Reveal",
+        "h3:Claim",
+        "h3:Express",
+        "h3:Share",
+        "h2:Three promises",
+        "h3:You decide",
+        "h3:Private by default",
+        "h3:Backed by evidence",
+        "h2:Built from what you keep.",
+        "h3:No card yet"
+      ],
+      "smallTargets": [],
+      "lowContrast": [],
+      "navMode": "inline-links",
+      "tabOrder": [
+        {
+          "text": "Skip to content",
+          "outline": "solid 2px",
+          "inViewport": true
+        },
+        {
+          "text": "UNTOLD",
+          "outline": "solid 2px",
+          "inViewport": true
+        },
+        {
+          "text": "The mirror",
+          "outline": "solid 2px",
+          "inViewport": true
+        },
+        {
+          "text": "The journey",
+          "outline": "solid 2px",
+          "inViewport": true
+        },
+        {
+          "text": "See how the mirror works",
+          "outline": "solid 2px",
+          "inViewport": true
+        }
+      ],
+      "design": {
+        "robots": "noindex",
+        "overflow": false
+      },
+      "reducedMotion": {
+        ".untold-fog": "none",
+        ".untold-glint": "none",
+        ".untold-rise": "none"
+      },
+      "consoleProblems": [],
+      "failedRequests": [],
+      "externalHosts": []
+    },
+    "mobile-390": {
+      "fonts": {
+        "loaded": [
+          "display",
+          "body"
+        ],
+        "unloaded": [
+          "display Fallback",
+          "body Fallback"
+        ],
+        "h1Family": "display, \"display Fallback\", \"Iowan Old Style\", \"Palatino Linotype\", Georgia, serif, \"Iowan Old Style\", \"Palatino Linotype\", Georgia, serif",
+        "bodyFamily": "body, \"body Fallback\", ui-sans-serif, system-ui, \"Segoe UI\", sans-serif, ui-sans-serif, system-ui, \"Segoe UI\", sans-serif"
+      },
+      "overflow": {
+        "scrollWidth": 390,
+        "clientWidth": 390
+      },
+      "mirror": {
+        "width": 350,
+        "height": 420,
+        "ratio": 1.2
+      },
+      "card": {
+        "width": 350,
+        "height": 490,
+        "ratio": 1.4
+      },
+      "headings": [
+        "h1:Step in front of the mirror.",
+        "h2:Seven steps from a whisper to ",
+        "h3:Approach",
+        "h3:Summon",
+        "h3:Reflect",
+        "h3:Reveal",
+        "h3:Claim",
+        "h3:Express",
+        "h3:Share",
+        "h2:Three promises",
+        "h3:You decide",
+        "h3:Private by default",
+        "h3:Backed by evidence",
+        "h2:Built from what you keep.",
+        "h3:No card yet"
+      ],
+      "smallTargets": [],
+      "lowContrast": [],
+      "navMode": "menu-button",
+      "menuOpen": {
+        "expanded": "true",
+        "links": [
+          "The mirror",
+          "The journey"
+        ]
+      },
+      "menuAfterEscape": {
+        "expanded": "false",
+        "focusOnToggle": true
+      },
+      "tabOrder": [
+        {
+          "text": "Skip to content",
+          "outline": "solid 2px",
+          "inViewport": true
+        },
+        {
+          "text": "UNTOLD",
+          "outline": "solid 2px",
+          "inViewport": true
+        },
+        {
+          "text": "Menu",
+          "outline": "solid 2px",
+          "inViewport": true
+        },
+        {
+          "text": "See how the mirror works",
+          "outline": "solid 2px",
+          "inViewport": true
+        }
+      ],
+      "design": {
+        "robots": "noindex",
+        "overflow": false
+      },
+      "reducedMotion": {
+        ".untold-fog": "none",
+        ".untold-glint": "none",
+        ".untold-rise": "none"
+      },
+      "consoleProblems": [],
+      "failedRequests": [],
+      "externalHosts": []
+    },
+    "mobile-360": {
+      "fonts": {
+        "loaded": [
+          "display",
+          "body"
+        ],
+        "unloaded": [
+          "display Fallback",
+          "body Fallback"
+        ],
+        "h1Family": "display, \"display Fallback\", \"Iowan Old Style\", \"Palatino Linotype\", Georgia, serif, \"Iowan Old Style\", \"Palatino Linotype\", Georgia, serif",
+        "bodyFamily": "body, \"body Fallback\", ui-sans-serif, system-ui, \"Segoe UI\", sans-serif, ui-sans-serif, system-ui, \"Segoe UI\", sans-serif"
+      },
+      "overflow": {
+        "scrollWidth": 360,
+        "clientWidth": 360
+      },
+      "mirror": {
+        "width": 320,
+        "height": 420,
+        "ratio": 1.31
+      },
+      "card": {
+        "width": 320,
+        "height": 448,
+        "ratio": 1.4
+      },
+      "headings": [
+        "h1:Step in front of the mirror.",
+        "h2:Seven steps from a whisper to ",
+        "h3:Approach",
+        "h3:Summon",
+        "h3:Reflect",
+        "h3:Reveal",
+        "h3:Claim",
+        "h3:Express",
+        "h3:Share",
+        "h2:Three promises",
+        "h3:You decide",
+        "h3:Private by default",
+        "h3:Backed by evidence",
+        "h2:Built from what you keep.",
+        "h3:No card yet"
+      ],
+      "smallTargets": [],
+      "lowContrast": [],
+      "navMode": "menu-button",
+      "menuOpen": {
+        "expanded": "true",
+        "links": [
+          "The mirror",
+          "The journey"
+        ]
+      },
+      "menuAfterEscape": {
+        "expanded": "false",
+        "focusOnToggle": true
+      },
+      "tabOrder": [
+        {
+          "text": "Skip to content",
+          "outline": "solid 2px",
+          "inViewport": true
+        },
+        {
+          "text": "UNTOLD",
+          "outline": "solid 2px",
+          "inViewport": true
+        },
+        {
+          "text": "Menu",
+          "outline": "solid 2px",
+          "inViewport": true
+        },
+        {
+          "text": "See how the mirror works",
+          "outline": "solid 2px",
+          "inViewport": true
+        }
+      ],
+      "design": {
+        "robots": "noindex",
+        "overflow": false
+      },
+      "reducedMotion": {
+        ".untold-fog": "none",
+        ".untold-glint": "none",
+        ".untold-rise": "none"
+      },
+      "consoleProblems": [],
+      "failedRequests": [],
+      "externalHosts": []
+    }
+  },
+  "failures": [],
+  "browser": "158.0.4370.45",
+  "defaultMotion": "untold-fog-drift"
+}

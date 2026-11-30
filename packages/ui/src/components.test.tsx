@@ -85,6 +85,23 @@ describe("states", () => {
   });
 });
 
+describe("state heading levels", () => {
+  it("default to h2 and follow headingLevel so they fit the page outline", () => {
+    render(
+      <>
+        <EmptyState title="Default" />
+        <EmptyState headingLevel="h3" title="Nested empty" />
+        <ErrorState headingLevel="h3" title="Nested error" />
+        <LoadingState headingLevel="h4" title="Nested loading" />
+      </>,
+    );
+    expect(screen.getByRole("heading", { name: "Default", level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Nested empty", level: 3 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Nested error", level: 3 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Nested loading", level: 4 })).toBeInTheDocument();
+  });
+});
+
 describe("IdentityCardFrame", () => {
   it("exposes an accessible name and renders only what it is given", () => {
     render(

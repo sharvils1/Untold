@@ -1,12 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { SiteShell } from "@/components/SiteShell";
 import { brand } from "@/copy/haunted";
 import "./globals.css";
 
-const display = Fraunces({ subsets: ["latin"], variable: "--font-display-face", display: "swap" });
-const body = Inter({ subsets: ["latin"], variable: "--font-body-face", display: "swap" });
+const display = localFont({
+  src: "../fonts/fraunces-latin-wght-normal.woff2",
+  variable: "--font-display-face",
+  weight: "100 900",
+  display: "swap",
+  fallback: ["Iowan Old Style", "Palatino Linotype", "Georgia", "serif"],
+});
+const body = localFont({
+  src: "../fonts/inter-latin-wght-normal.woff2",
+  variable: "--font-body-face",
+  weight: "100 900",
+  display: "swap",
+  fallback: ["ui-sans-serif", "system-ui", "Segoe UI", "sans-serif"],
+});
 
 export const metadata: Metadata = {
   title: { default: `${brand.name}: the Haunted Mirror`, template: `%s | ${brand.name}` },

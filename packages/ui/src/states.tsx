@@ -4,6 +4,8 @@ import { Heading, Text } from "./typography";
 
 interface StateProps {
   title: string;
+  /** Semantic level of the title, so the state fits the surrounding outline. */
+  headingLevel?: "h2" | "h3" | "h4";
   description?: string;
   action?: ReactNode;
   className?: string;
@@ -15,6 +17,7 @@ const frame =
 /** Shown while content is loading. Announced politely to assistive tech. */
 export function LoadingState({
   title = "Gathering the mist",
+  headingLevel = "h2",
   description,
   className,
 }: Partial<StateProps>) {
@@ -24,7 +27,7 @@ export function LoadingState({
         aria-hidden="true"
         className="untold-spin size-8 rounded-full border-2 border-border border-t-accent"
       />
-      <Heading as="h2" size="subheading">
+      <Heading as={headingLevel} size="subheading">
         {title}
       </Heading>
       {description ? (
@@ -37,10 +40,16 @@ export function LoadingState({
 }
 
 /** Shown when something failed. Announced assertively. The action must really retry or recover. */
-export function ErrorState({ title, description, action, className }: StateProps) {
+export function ErrorState({
+  title,
+  headingLevel = "h2",
+  description,
+  action,
+  className,
+}: StateProps) {
   return (
     <div role="alert" className={cn(frame, "border-danger/60", className)}>
-      <Heading as="h2" size="subheading">
+      <Heading as={headingLevel} size="subheading">
         {title}
       </Heading>
       {description ? (
@@ -54,10 +63,16 @@ export function ErrorState({ title, description, action, className }: StateProps
 }
 
 /** Shown when there is honestly nothing yet. Never fill it with invented data. */
-export function EmptyState({ title, description, action, className }: StateProps) {
+export function EmptyState({
+  title,
+  headingLevel = "h2",
+  description,
+  action,
+  className,
+}: StateProps) {
   return (
     <div className={cn(frame, "border-dashed", className)}>
-      <Heading as="h2" size="subheading">
+      <Heading as={headingLevel} size="subheading">
         {title}
       </Heading>
       {description ? (
