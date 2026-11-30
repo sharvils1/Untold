@@ -179,7 +179,7 @@ export function CardControls({
                   type="checkbox"
                   checked={kept.includes(claim.attribute_id)}
                   onChange={() => toggle(claim.attribute_id)}
-                  className="size-5 accent-[var(--accent)]"
+                  className="size-5 accent-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 />
                 {claim.label}
               </label>
@@ -207,7 +207,7 @@ export function CardControls({
               type="checkbox"
               checked={replaceText}
               onChange={(e) => setReplaceText(e.target.checked)}
-              className="size-5 accent-[var(--accent)]"
+              className="size-5 accent-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             />
             Replace the words I wrote too
           </label>

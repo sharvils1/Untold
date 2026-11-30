@@ -230,7 +230,7 @@ export function AvatarStudio({
                       type="checkbox"
                       checked={consent}
                       onChange={(e) => setConsent(e.target.checked)}
-                      className="mt-1 size-5 accent-[var(--accent)]"
+                      className="mt-1 size-5 accent-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     />
                     <span>
                       {preview.consent.text} <span className="sr-only">{copy.consent}</span>
@@ -268,7 +268,7 @@ export function AvatarStudio({
                       name="avatar-mode"
                       checked={spec.mode === m}
                       onChange={() => update("mode", m)}
-                      className="size-5 accent-[var(--accent)]"
+                      className="size-5 accent-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     />
                     {copy.modes[m]}
                   </label>
@@ -312,7 +312,7 @@ export function AvatarStudio({
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
                     onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
-                    className="min-h-11 text-text"
+                    className="min-h-11 text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   />
                   <Text size="small" tone="muted">
                     {copy.photoHelp}

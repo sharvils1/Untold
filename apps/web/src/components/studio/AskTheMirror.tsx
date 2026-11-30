@@ -146,7 +146,7 @@ export function AskTheMirror({ card, available, actions }: AskTheMirrorProps) {
                       : [...k, c.attribute_id],
                   )
                 }
-                className="size-5 accent-[var(--accent)]"
+                className="size-5 accent-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               />
               {c.label}
             </label>
