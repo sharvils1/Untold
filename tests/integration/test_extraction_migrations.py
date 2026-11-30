@@ -151,7 +151,6 @@ def test_submissions_are_immutable_for_users(two):
         "update public.source_submissions set document = '{}'::jsonb",
         "delete from public.source_submissions",
         "update public.extraction_requests set provider = 'gemini'",
-        "delete from public.extraction_requests",
     ):
         with pytest.raises(errors.InsufficientPrivilege):
             with acting_as(two, "authenticated", A):
@@ -255,3 +254,62 @@ def test_deleting_a_submission_cascades_to_its_discoveries(owned):
     discovery(conn, A, sid, eid)
     conn.execute("delete from public.source_submissions where id=%s", [sid])
     assert conn.execute("select count(*) from public.discoveries").fetchone()[0] == 0
+
+
+# ---- deletion (migration 0006) ---------------------------------------------------------------
+def test_owner_deletes_a_request_and_everything_cascades(two):
+    eid = request(two, A)
+    sid = submission(two, A, eid)
+    discovery(two, A, sid, eid, status="rejected")
+    other = request(two, A)
+    other_sid = submission(two, A, other)
+    discovery(two, A, other_sid, other)
+    with acting_as(two, "authenticated", A):
+        cur = two.execute("delete from public.extraction_requests where id=%s", [eid])
+        assert cur.rowcount == 1
+        # Repeating it deletes nothing.
+        assert (
+            two.execute("delete from public.extraction_requests where id=%s", [eid]).rowcount == 0
+        )
+    for table in ("source_submissions", "discoveries"):
+        assert (
+            two.execute(
+                f"select count(*) from public.{table} where extraction_id=%s", [eid]
+            ).fetchone()[0]
+            == 0
+        )
+    assert (
+        two.execute(
+            "select count(*) from public.extraction_requests where id=%s", [eid]
+        ).fetchone()[0]
+        == 0
+    )
+    # Only the targeted extraction went.
+    assert two.execute("select count(*) from public.discoveries").fetchone()[0] == 1
+    assert two.execute("select count(*) from public.source_submissions").fetchone()[0] == 1
+
+
+def test_user_cannot_delete_another_users_request(two):
+    eid = request(two, B)
+    sid = submission(two, B, eid)
+    discovery(two, B, sid, eid)
+    with acting_as(two, "authenticated", A):
+        assert (
+            two.execute("delete from public.extraction_requests where id=%s", [eid]).rowcount == 0
+        )
+        assert two.execute("delete from public.extraction_requests").rowcount == 0
+    assert two.execute("select count(*) from public.extraction_requests").fetchone()[0] == 1
+    assert two.execute("select count(*) from public.source_submissions").fetchone()[0] == 1
+    assert two.execute("select count(*) from public.discoveries").fetchone()[0] == 1
+
+
+def test_anon_cannot_delete_and_children_still_cannot_be_deleted_directly(two):
+    eid = request(two, A)
+    sid = submission(two, A, eid)
+    discovery(two, A, sid, eid)
+    for role, uid in (("anon", None), ("authenticated", A)):
+        for table in ("source_submissions", "discoveries") if uid else ("extraction_requests",):
+            with pytest.raises(errors.InsufficientPrivilege):
+                with acting_as(two, role, uid):
+                    two.execute(f"delete from public.{table}")
+    assert two.execute("select count(*) from public.discoveries").fetchone()[0] == 1

@@ -6,6 +6,7 @@ Plain SQL migrations in `migrations/`, applied in filename order. Each migration
 |---|---|
 | `0001_profiles.sql` | `public.profiles`, signup trigger, RLS, privileges |
 | `0003_source_submissions.sql` | `extraction_requests` (issued prompts) and `source_submissions` (one validated pasted chunk each). Owner-only, immutable for users, composite FK ties provider and owner to the issued prompt, trigger keeps chunk totals consistent |
+| `0006_extraction_deletion.sql` | owner may `DELETE` their `extraction_requests` row (RLS); cascades hard-delete its submissions and discoveries. No DELETE on the child tables |
 | `0005_source_discoveries.sql` | `discoveries`: per-source proposals under review. Insert only as proposed/private; users update only label, value, status; provenance is immutable |
 | `0002_profile_onboarding.sql` | `introduction`, `interests` (max 12, slug-shaped, distinct), `onboarded_at`; `authenticated` may update only those and `display_name` on its own row |
 

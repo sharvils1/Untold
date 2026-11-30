@@ -271,3 +271,65 @@ test.describe("small screens", () => {
     expect(await overflow()).toBeLessThanOrEqual(0);
   });
 });
+test("deleting an import is permanent, keyboard operable and leaves other imports intact", async ({ page, browser }) => {
+  await signUpAndOnboard(page, "Gus Gale");
+  const keepId = await startExtraction(page, "claude");
+  await paste(page, reply(keepId, "claude", [
+    { id: "interest-a", label: "Alpha", value: "Keeps this." },
+    { id: "interest-b", label: "Beta", value: "Rejects this." },
+  ]));
+  await expect(page).toHaveURL(new RegExp(`/app/review/${keepId}$`));
+  await page.locator("[aria-label='Discovery: Beta']").getByRole("button", { name: "Reject" }).click();
+  await expect(page.locator("[aria-label='Discovery: Beta']")).toContainText("Rejected by you");
+
+  const goneId = await startExtraction(page, "gemini");
+  await paste(page, reply(goneId, "gemini", [{ id: "interest-c", label: "Gamma", value: "Will be deleted." }]));
+  await expect(page).toHaveURL(new RegExp(`/app/review/${goneId}$`));
+
+  // Keyboard only: open, cancel with Escape, open again, confirm with Enter.
+  const opener = page.getByRole("button", { name: "Delete this import" });
+  await opener.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(/permanently deletes this Gemini import/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(opener).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Delete permanently" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/app\/review$/);
+
+  // Gone from the list and from its direct URL; the other import is intact, rejection included.
+  await expect(page.getByRole("heading", { name: "Gemini", level: 2 })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Claude", level: 2 })).toBeVisible();
+  await page.goto(`/app/review/${goneId}`);
+  await expect(page.getByText("This reflection does not exist")).toBeVisible();
+  await page.goto(`/app/review/${keepId}`);
+  await expect(page.locator("[aria-label='Discovery: Beta']")).toContainText("Rejected by you");
+  await page.locator("[aria-label='Discovery: Beta']").getByText("Where this came from").click();
+  await expect(page.locator("[aria-label='Discovery: Beta']")).toContainText("Evidence for Beta.");
+
+  // The deleted extraction cannot be pasted back.
+  await page.goto("/app/summon/gemini/import");
+  await paste(page, reply(goneId, "gemini", [{ id: "interest-c", label: "Gamma", value: "Will be deleted." }]));
+  await expect(page.locator("main [role=alert]")).toContainText("did not issue to you");
+
+  // Delete from the list too, then the empty state returns.
+  await page.goto("/app/review");
+  await page.getByRole("button", { name: "Delete this import" }).click();
+  await page.getByRole("button", { name: "Delete permanently" }).click();
+  await expect(page.getByText("Nothing has been brought back yet")).toBeVisible();
+});
+
+test.describe("deleting on small screens", () => {
+  test.use({ viewport: { width: 360, height: 740 } });
+  test("the confirmation does not overflow", async ({ page }) => {
+    await signUpAndOnboard(page, "Hal Holt");
+    const eid = await startExtraction(page, "chatgpt");
+    await paste(page, reply(eid, "chatgpt", [{ id: "interest-a", label: "A", value: "v" }]));
+    await expect(page).toHaveURL(new RegExp(`/app/review/${eid}$`));
+    await page.getByRole("button", { name: "Delete this import" }).click();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+    await page.screenshot({ path: "qa-output/m3-delete-360.png", fullPage: true });
+  });
+});

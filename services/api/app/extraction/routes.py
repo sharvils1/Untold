@@ -11,6 +11,7 @@ from app.errors import ApiError
 from app.extraction import imports, service
 from app.extraction.providers import ProviderId
 from app.extraction.schemas import (
+    DeleteResult,
     ExtractionReview,
     ExtractionSummary,
     ImportIn,
@@ -66,3 +67,9 @@ def list_imports(user: CurrentUser, database: Db):
 @router.get("/imports/{extraction_id}", response_model=ExtractionReview)
 def get_import(extraction_id: uuid.UUID, user: CurrentUser, database: Db):
     return imports.get_import(database, user, extraction_id)
+
+
+@router.delete("/imports/{extraction_id}", response_model=DeleteResult)
+def delete_import(extraction_id: uuid.UUID, user: CurrentUser, database: Db):
+    """Permanently delete one of the caller's imports. A second delete is a 404."""
+    return imports.delete_import(database, user, extraction_id)

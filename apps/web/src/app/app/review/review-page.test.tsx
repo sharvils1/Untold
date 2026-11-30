@@ -32,6 +32,7 @@ vi.mock("@/lib/api/client", () => {
   };
 });
 vi.mock("./[extractionId]/actions", () => ({ decideAction: vi.fn() }));
+vi.mock("./actions", () => ({ deleteImportAction: vi.fn() }));
 
 import ReviewPage from "./[extractionId]/page";
 

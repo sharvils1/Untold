@@ -13,8 +13,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { failureView } from "@/components/ApiFailure";
 import { ChunkProgress } from "@/components/import/ChunkProgress";
+import { DeleteImport } from "@/components/review/DeleteImport";
 import { api } from "@/lib/api/client";
 import { shortId } from "@/lib/extraction/format";
+import { deleteImportAction } from "./actions";
 
 export const metadata: Metadata = { title: "Your discoveries" };
 export const dynamic = "force-dynamic";
@@ -69,10 +71,15 @@ export default async function ReviewIndex() {
                         {counts.rejected ?? 0} rejected.
                         {e.complete ? "" : " The reply is incomplete."}
                       </Text>
-                      <div className="mt-4">
+                      <div className="mt-4 flex flex-wrap items-start gap-3">
                         <ButtonLink href={`/app/review/${e.extraction_id}`} linkComponent={Link}>
                           Open
                         </ButtonLink>
+                        <DeleteImport
+                          extractionId={e.extraction_id}
+                          providerLabel={labels.get(e.provider) ?? e.provider}
+                          remove={deleteImportAction}
+                        />
                       </div>
                     </Card>
                   </li>

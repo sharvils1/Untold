@@ -625,3 +625,133 @@ def test_unknown_discovery_and_missing_auth(one):
         f"/api/review/discoveries/{items['interest-folklore']['id']}", json={"action": "confirm"}
     )
     assert r.status_code == 401
+
+
+# ---- deletion (spec 03 task 3.8) -------------------------------------------------------------
+def delete(s: Stack, eid, uid: uuid.UUID = A):
+    return s.client.delete(f"/api/extraction/imports/{eid}", headers=bearer(token_for(uid)))
+
+
+def rows(s: Stack, eid) -> tuple[int, int, int]:
+    q = "select count(*) from public.{} where {} = %s"
+    return tuple(
+        s.admin.execute(q.format(t, c), [eid]).fetchone()[0]
+        for t, c in (
+            ("extraction_requests", "id"),
+            ("source_submissions", "extraction_id"),
+            ("discoveries", "extraction_id"),
+        )
+    )  # fmt: skip
+
+
+def test_owner_deletes_an_import_with_its_chunks_and_discoveries(stack):
+    eid, keep = issue(stack), issue(stack)
+    assert (
+        post(stack, document(eid, chunk=(1, 2), attributes=[attribute("interest-a")])).status_code
+        == 201
+    )
+    assert (
+        post(stack, document(eid, chunk=(2, 2), attributes=[attribute("interest-b")])).status_code
+        == 201
+    )
+    post(stack, fixture_text("valid/claude-single.json", keep))
+    kept_before = review(stack, keep).json()
+    r = delete(stack, eid)
+    assert r.status_code == 200
+    assert r.json() == {
+        "extraction_id": str(eid),
+        "submissions_deleted": 2,
+        "discoveries_deleted": 2,
+    }
+    assert rows(stack, eid) == (0, 0, 0)  # no orphaned request, chunk or discovery
+    assert review(stack, keep).json() == kept_before  # another import is untouched
+
+
+def test_deleted_import_is_gone_from_list_review_and_decisions(stack):
+    eid = issue(stack)
+    post(stack, fixture_text("valid/claude-single.json", eid))
+    did = review(stack, eid).json()["discoveries"][0]["id"]
+    listed = stack.client.get("/api/extraction/imports", headers=bearer(token_for(A)))
+    assert [e["extraction_id"] for e in listed.json()] == [str(eid)]
+    assert delete(stack, eid).status_code == 200
+    listed = stack.client.get("/api/extraction/imports", headers=bearer(token_for(A)))
+    assert listed.json() == []
+    r = review(stack, eid)
+    assert r.status_code == 404 and r.json()["code"] == "not_found"
+    assert decide(stack, did, {"action": "confirm"}).status_code == 404
+
+
+def test_repeated_delete_is_a_404_and_changes_nothing(stack):
+    eid, other = issue(stack), issue(stack)
+    post(stack, fixture_text("valid/claude-single.json", eid))
+    post(stack, fixture_text("valid/claude-single.json", other))
+    assert delete(stack, eid).status_code == 200
+    again = delete(stack, eid)
+    assert again.status_code == 404 and again.json()["code"] == "not_found"
+    assert rows(stack, other)[1:] == (1, 3)
+
+
+def test_another_user_cannot_delete_and_cannot_tell_it_exists(stack):
+    eid = issue(stack, A)
+    post(stack, fixture_text("valid/claude-single.json", eid))
+    before = rows(stack, eid)
+    cross = delete(stack, eid, B)
+    missing = delete(stack, uuid.uuid4(), B)
+    assert cross.status_code == missing.status_code == 404
+    assert cross.json()["code"] == missing.json()["code"] == "not_found"
+    assert rows(stack, eid) == before
+    assert len(review(stack, eid).json()["discoveries"]) == 3
+
+
+def test_delete_requires_authentication_and_a_valid_id(stack):
+    eid = issue(stack)
+    r = stack.client.delete(f"/api/extraction/imports/{eid}")
+    assert r.status_code == 401
+    r = stack.client.delete("/api/extraction/imports/not-a-uuid", headers=bearer(token_for(A)))
+    assert r.status_code == 422
+    assert rows(stack, eid)[0] == 1
+
+
+def test_an_issued_prompt_with_no_import_can_be_deleted_and_leaves_nothing(stack):
+    eid = issue(stack)
+    r = delete(stack, eid)
+    assert r.status_code == 200
+    assert r.json()["submissions_deleted"] == 0 and r.json()["discoveries_deleted"] == 0
+    assert rows(stack, eid) == (0, 0, 0)
+
+
+def test_a_deleted_extraction_cannot_be_imported_again(stack):
+    eid = issue(stack)
+    text = fixture_text("valid/claude-single.json", eid)
+    post(stack, text)
+    delete(stack, eid)
+    r = post(stack, text)
+    assert r.status_code == 422 and r.json()["code"] == "unknown_extraction"
+    assert rows(stack, eid) == (0, 0, 0)
+
+
+def test_rejected_discoveries_stay_while_a_deleted_import_vanishes(stack):
+    keep, gone = issue(stack), issue(stack)
+    post(stack, fixture_text("valid/claude-single.json", keep))
+    post(stack, fixture_text("valid/claude-single.json", gone))
+    items = review(stack, keep).json()["discoveries"]
+    assert decide(stack, items[0]["id"], {"action": "reject"}).status_code == 200
+    delete(stack, gone)
+    after = review(stack, keep)
+    assert after.status_code == 200
+    by_id = {d["id"]: d for d in after.json()["discoveries"]}
+    assert by_id[items[0]["id"]]["status"] == "rejected"  # rejected is still visible and restorable
+    assert review(stack, gone).status_code == 404  # deleted is gone
+    # Provenance of every surviving discovery is intact.
+    for d in by_id.values():
+        assert d["source"]["extraction_id"] == str(keep) and d["source"]["provider"] == "claude"
+        assert d["evidence"] and d["original_value"]
+
+
+def test_delete_does_not_log_content_or_ids_of_discoveries(stack, caplog):
+    caplog.set_level(logging.DEBUG)
+    eid = issue(stack)
+    post(stack, fixture_text("valid/claude-single.json", eid))
+    caplog.clear()
+    delete(stack, eid)
+    assert "Folklore" not in caplog.text and "folk tales" not in caplog.text

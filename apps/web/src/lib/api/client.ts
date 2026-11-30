@@ -8,6 +8,7 @@ import { readPublicConfig } from "@/lib/config";
 import { createServerSupabase } from "@/lib/supabase/server";
 import type {
   Decision,
+  DeleteResult,
   Discovery,
   ExtractionReview,
   ExtractionSummary,
@@ -89,6 +90,10 @@ export const api = {
   getImports: () => request<ExtractionSummary[]>("/api/extraction/imports"),
   getImport: (extractionId: string) =>
     request<ExtractionReview>(`/api/extraction/imports/${encodeURIComponent(extractionId)}`),
+  deleteImport: (extractionId: string) =>
+    request<DeleteResult>(`/api/extraction/imports/${encodeURIComponent(extractionId)}`, {
+      method: "DELETE",
+    }),
   decide: (discoveryId: string, decision: Decision) =>
     request<Discovery>(`/api/review/discoveries/${encodeURIComponent(discoveryId)}`, {
       method: "PATCH",

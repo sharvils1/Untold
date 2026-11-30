@@ -78,3 +78,11 @@ class ExtractionReview(BaseModel):
     extraction: ExtractionStatus
     discoveries: list[DiscoveryOut]
     unknowns: list[str]
+
+
+class DeleteResult(BaseModel):
+    """Counts only. Nothing about the deleted content is returned."""
+
+    extraction_id: uuid.UUID
+    submissions_deleted: int
+    discoveries_deleted: int

@@ -13,11 +13,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { failureView } from "@/components/ApiFailure";
 import { ChunkProgress } from "@/components/import/ChunkProgress";
+import { DeleteImport } from "@/components/review/DeleteImport";
 import { DiscoveryCard } from "@/components/review/DiscoveryCard";
 import { reviewCopy } from "@/copy/haunted";
 import { ApiError, api } from "@/lib/api/client";
 import type { Basis, Discovery } from "@/lib/api/types";
 import { shortId } from "@/lib/extraction/format";
+import { deleteImportAction } from "../actions";
 import { decideAction } from "./actions";
 
 export const metadata: Metadata = { title: "Reveal" };
@@ -153,6 +155,21 @@ export default async function ReviewPage({
                   : "Unknowns are usually listed in the last part, which has not arrived yet."}
               </Text>
             )}
+          </section>
+          <section aria-labelledby="sec-delete" className="border-t border-border pt-6">
+            <Heading as="h2" size="heading" id="sec-delete">
+              Delete this import
+            </Heading>
+            <Text tone="muted" size="small" className="mb-4 mt-1 max-w-2xl">
+              Removes this reply and everything found in it. Rejecting a single discovery above only
+              hides it from your picture; deleting removes the whole import.
+            </Text>
+            <DeleteImport
+              extractionId={extraction.extraction_id}
+              providerLabel={providerLabel}
+              remove={deleteImportAction}
+              afterDeleteHref="/app/review"
+            />
           </section>
         </Stack>
       </Container>

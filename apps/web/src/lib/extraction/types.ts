@@ -23,3 +23,11 @@ export type DecisionActionResult =
       code: "unauthenticated" | "invalid" | "not_found" | "unavailable" | "error";
       message: string;
     };
+
+export type DeleteActionResult =
+  | { ok: true }
+  | {
+      ok: false;
+      code: "unauthenticated" | "not_found" | "unavailable" | "error";
+      message: string;
+    };

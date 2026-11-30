@@ -107,3 +107,10 @@ export interface ExtractionReview {
 
 export type Decision =
   { action: "confirm" } | { action: "reject" } | { action: "edit"; label: string; value: string };
+
+/** Counts only: the API never returns the content of what was deleted. */
+export interface DeleteResult {
+  extraction_id: string;
+  submissions_deleted: number;
+  discoveries_deleted: number;
+}

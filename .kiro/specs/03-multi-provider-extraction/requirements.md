@@ -28,4 +28,9 @@ The user copies a structured prompt into any AI assistant they use, then pastes 
 15. Attributes in sensitive categories (best-effort keyword filter, privacy rule 7) SHALL be dropped before storage and reported by id only. Input claiming a status other than `proposed` or a visibility other than `private` SHALL be overridden and reported.
 16. Limits: body 256 KB, pasted text 100,000 characters, JSON nesting depth 8, schema item limits (spec 02).
 17. Classification: an attribute is `explicit` when all its evidence is `quote` or `observation`, `inferred` when all is `inference`, `mixed` otherwise. Inferred and mixed attributes SHALL never be shown as confirmed facts until the user confirms them.
-18. Unimported or unparseable input SHALL return typed errors with JSON paths and plain messages, never stack traces or echoed input values.
+18. Unimported or unparseable input SHALL return typed errors with JSON paths and plain messages, never stack traces or echoed input values.## Deletion (milestone 3)
+19. The owner SHALL be able to delete an import (an extraction with all its chunks and discoveries). Deletion is permanent (hard delete): the extraction request, its source submissions and its discoveries are removed together, including the user's confirmations, edits and rejections.
+20. A user other than the owner SHALL get 404 `not_found`, identical to the response for an unknown id. Deleting twice returns 404 the second time and changes nothing.
+21. A deleted import SHALL NOT appear in the import list, the review page, the import detail API or the decision API, and its `extraction_id` SHALL NOT accept further pastes (`unknown_extraction`).
+22. The UI SHALL ask for confirmation before deleting, state what is lost, and be operable by keyboard (Enter to confirm, Escape to cancel).
+23. Deleting SHALL NOT log or return the deleted content.

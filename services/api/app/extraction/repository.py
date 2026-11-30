@@ -83,3 +83,10 @@ def list_extractions(conn: psycopg.Connection) -> list[dict]:
             " order by max(created_at) desc limit 100"
         )
         return cur.fetchall()
+
+
+def delete_request(conn: psycopg.Connection, extraction_id: uuid.UUID) -> bool:
+    """Hard-delete the caller's extraction request. Row-level security limits this to the owner.
+    The foreign keys cascade to its submissions and their discoveries in the same statement."""
+    cur = conn.execute("delete from public.extraction_requests where id = %s", [extraction_id])
+    return cur.rowcount == 1

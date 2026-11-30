@@ -15,6 +15,7 @@ from app.errors import ApiError
 from app.extraction import repository
 from app.extraction.parser import ParseError, extract_json
 from app.extraction.schemas import (
+    DeleteResult,
     ExtractionReview,
     ExtractionStatus,
     ExtractionSummary,
@@ -288,4 +289,21 @@ def get_import(database: Database, user: AuthUser, extraction_id: uuid.UUID) -> 
         ),
         discoveries=discoveries,
         unknowns=unknowns,
+    )
+
+
+def delete_import(database: Database, user: AuthUser, extraction_id: uuid.UUID) -> DeleteResult:
+    """Hard-delete one of the caller's imports with its chunks and discoveries (spec 03, 3.8).
+
+    Row-level security hides other users' rows, so another user's id and an id already deleted both
+    look the same: 404. Counts are taken inside the transaction before the delete."""
+    with database.session(user) as conn:
+        submissions = len(repository.chunk_rows(conn, extraction_id))
+        discoveries = review.count_for_extraction(conn, extraction_id)
+        if not repository.delete_request(conn, extraction_id):
+            raise ApiError("not_found", "Import not found.", 404)
+    return DeleteResult(
+        extraction_id=extraction_id,
+        submissions_deleted=submissions,
+        discoveries_deleted=discoveries,
     )
