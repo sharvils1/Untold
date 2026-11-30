@@ -26,6 +26,8 @@ from app.identity.schemas import (
     UpdateIn,
     VersionIn,
 )
+from app.imagegen import service as imagegen
+from app.imagegen.dependency import AIContext, get_ai
 
 router = APIRouter(prefix="/api/identity", tags=["identity"])
 CurrentUser = Annotated[AuthUser, Depends(current_user)]
@@ -99,5 +101,9 @@ def public_preview(user: CurrentUser, database: Db):
 
 
 @router.post("/erase", response_model=EraseResult)
-def erase(body: EraseIn, user: CurrentUser, database: Db):
+def erase(
+    body: EraseIn, user: CurrentUser, database: Db, ai: Annotated[AIContext, Depends(get_ai)]
+):
+    if body.confirm:  # stored pictures go first; if that fails nothing is erased
+        imagegen.purge_storage(user, ai)
     return service.erase(database, user, body.confirm)

@@ -4,7 +4,7 @@
 - [x] 7.3 Migration `0010_ai_expression.sql`. Tests: migration integration (RLS, immutability, one selected avatar, erase).
 - [x] 7.4 Card proposal validator (grounding, citations, inferred marking). Tests: unit, property.
 - [x] 7.5 Proposal service and routes (preview, create, accept, reject), provenance on revisions. Tests: integration (privacy, ownership, stale, edit, no identity change, fallback).
-- [ ] 7.6 Avatar prompt, photo handling, storage adapter, limits, service and routes. Tests: unit, integration (limits, concurrency, lifecycle, consent, photo not stored, erase).
+- [x] 7.6 Avatar prompt, photo handling, storage adapter, limits, service and routes. Tests: unit, integration (limits, concurrency, lifecycle, consent, photo not stored, erase).
 - [ ] 7.7 Web client, copy, Ask the mirror, avatar studio. Tests: component and page tests for every state.
 - [ ] 7.8 Visual and accessibility check, full regression, evidence document.
 ## Open (not part of this spec)

@@ -35,7 +35,7 @@ def limits_for(kind: str, s: AISettings) -> dict[str, int | None]:
     return {"minute": s.ai_per_minute, "hour": s.ai_text_per_hour, "day": None}
 
 
-def _lock(conn: psycopg.Connection, uid: uuid.UUID) -> None:
+def lock(conn: psycopg.Connection, uid: uuid.UUID) -> None:
     conn.execute("select pg_advisory_xact_lock(hashtextextended(%s, 7))", [f"ai-usage:{uid}"])
 
 
@@ -68,7 +68,7 @@ def snapshot(
 
 def reserve(conn: psycopg.Connection, uid: uuid.UUID, kind: str, model: str, s: AISettings) -> int:
     """Check the limits and record the attempt. Raises ApiError 429 or 503 (image ceiling)."""
-    _lock(conn, uid)
+    lock(conn, uid)
     for name, quota in snapshot(conn, uid, kind, s).items():
         if quota.limit is not None and quota.used >= quota.limit:
             wait = max(quota.retry_after, 1)

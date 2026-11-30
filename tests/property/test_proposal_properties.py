@@ -1,13 +1,22 @@
 """Property tests for AI proposal grounding (spec 07). Claims and "model output" are generated."""
 
 import random
+import uuid
 
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
-from test_cards_engine import attr  # noqa: I001
 
 from app.cards import engine, grounding, proposals
 from app.cards.engine import ProposalError
+
+
+def attr(n, category, label, value, basis, confidence):
+    return {
+        "id": uuid.UUID(int=n), "category": category, "label": label, "value": value,
+        "basis": basis, "confidence": None if basis == "user_stated" else confidence,
+        "status": "confirmed",
+    }  # fmt: skip
+
 
 WORDS = ["lantern", "maps", "night", "walks", "folk", "tales", "novel", "plainly", "honest",
          "river", "garden", "chess", "never", "always", "very", "paris", "forty", "brave",

@@ -99,7 +99,7 @@ class FakeProvider:
             data, "fake-text", "req_fake_text", {"input_tokens": 11, "output_tokens": 7}
         )
 
-    def _image(self, record):
+    def _make_image(self, record):
         self.image_calls.append(record)
         reply = self.image_reply
         if isinstance(reply, ProviderError):
@@ -110,7 +110,7 @@ class FakeProvider:
         )
 
     def generate_image(self, prompt, size, quality, safety_identifier):
-        return self._image(
+        return self._make_image(
             {
                 "kind": "generate",
                 "prompt": prompt,
@@ -121,7 +121,7 @@ class FakeProvider:
         )
 
     def edit_image(self, prompt, photo_png, size, quality, safety_identifier):
-        return self._image(
+        return self._make_image(
             {
                 "kind": "edit",
                 "prompt": prompt,
