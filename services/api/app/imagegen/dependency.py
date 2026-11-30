@@ -42,7 +42,8 @@ def build_context() -> AIContext:
         settings = get_ai_settings()
     except ConfigError as e:
         log.error("ai not configured: %s", [name for name, _ in e.problems])  # names only
-        return AIContext(AISettings(_env_file=None), None, None)
+        # Defaults only. Building from the environment again would raise the same error.
+        return AIContext(AISettings.model_construct(), None, None)
     provider = OpenAIProvider(settings) if settings.openai_api_key is not None else None
     store: ImageStore | None = None
     try:

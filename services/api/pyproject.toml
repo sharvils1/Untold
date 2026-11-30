@@ -47,3 +47,4 @@ select = ["E", "F", "I", "UP", "B"]
 "../../tests/integration/test_cards_ai_api.py" = ["F811"]  # fixtures imported by name
 "../../tests/integration/test_avatars_api.py" = ["F811"]  # fixtures imported by name
 "../../tests/integration/test_ai_protection.py" = ["F811"]  # fixtures imported by name
+"../../tests/integration/test_ai_readiness.py" = ["F811"]  # fixtures imported by name
