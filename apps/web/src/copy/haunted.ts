@@ -18,6 +18,7 @@ export const navSignedIn = [
   { href: "/app", label: "Your reflection" },
   { href: "/app/identity", label: "Identity" },
   { href: "/app/studio", label: "Studio" },
+  { href: "/app/publish", label: "Publish" },
 ] as const;
 
 export const hero = {

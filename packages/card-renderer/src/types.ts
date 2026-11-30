@@ -63,6 +63,8 @@ export interface RenderOptions {
   format?: CardFormat;
   /** Add width and height (needed to rasterize). Omit for a responsive, container-sized SVG. */
   sized?: boolean;
+  /** Who the card is for. Only changes the text alternative: a public card is not called private. */
+  audience?: "owner" | "public";
   /** Footer wordmark. */
   footer?: string;
 }

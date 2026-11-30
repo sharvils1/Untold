@@ -299,3 +299,30 @@ describe("content and accessibility", () => {
     expect(svg).not.toMatch(/<image|href=|xlink|url\((?!#)/);
   });
 });
+
+describe("audience", () => {
+  const content = {
+    format: 1,
+    lens: "x",
+    variant: 0,
+    title: "Folklore",
+    title_source: "user",
+    description: "A card.",
+    description_source: "user",
+    claims: [claim(1)],
+    art: {
+      palette: "ink",
+      motif: "moon",
+      composition: "framed",
+      seed: "0a1b2c3d",
+      source: "engine",
+      rationale: "",
+    },
+  } as CardContent;
+  it("calls an owner card private and a public card not", () => {
+    expect(describeCard(content)).toMatch(/^Private identity card\./);
+    expect(describeCard(content, "public")).toMatch(/^Identity card\./);
+    expect(renderCardSvg(content, { audience: "public" })).not.toContain("Private identity card");
+    expect(renderCardSvg(content)).toContain("Private identity card");
+  });
+});

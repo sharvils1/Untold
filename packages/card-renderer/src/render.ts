@@ -44,11 +44,11 @@ function layoutFor(format: CardFormat): Layout {
 }
 
 /** Text alternative: the title and every claim with its kind. */
-export function describeCard(content: CardContent): string {
+export function describeCard(content: CardContent, audience: "owner" | "public" = "owner"): string {
   const claims = content.claims
     .map((c) => `${truncate(c.label, 80)} (${c.kind}): ${truncate(c.value, 400)}`)
     .join("; ");
-  return `Private identity card. ${truncate(content.title, 60)}. ${claims}.`;
+  return `${audience === "public" ? "Identity card" : "Private identity card"}. ${truncate(content.title, 60)}. ${claims}.`;
 }
 
 function textLines(
@@ -256,7 +256,7 @@ export function renderCardSvg(content: CardContent, options: RenderOptions = {})
   const footer = `<text x="${n2(L.w / 2)}" y="${n2(footerY + L.m * 0.55)}" font-size="${n2(L.w * 0.02)}" text-anchor="middle" font-family="${SANS}" letter-spacing="6" fill="${c.accent}">${xmlEscape(options.footer ?? "UNTOLD")}</text>`;
 
   const size = options.sized ? ` width="${L.w}" height="${L.h}"` : "";
-  const description = xmlEscape(describeCard(content));
+  const description = xmlEscape(describeCard(content, options.audience));
   const artX = L.m * 2;
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${L.w} ${L.h}"${size} role="img" aria-labelledby="${p}-t ${p}-d" preserveAspectRatio="xMidYMid meet">` +

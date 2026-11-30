@@ -9,16 +9,18 @@ import { cn } from "@untold/ui";
 export function CardView({
   content,
   format = "portrait",
+  audience,
   className,
 }: {
   content: CardContent;
   format?: CardFormat;
+  audience?: "owner" | "public";
   className?: string;
 }) {
   return (
     <div
       className={cn("w-full [&>svg]:block [&>svg]:h-auto [&>svg]:w-full", className)}
-      dangerouslySetInnerHTML={{ __html: renderCardSvg(content, { format }) }}
+      dangerouslySetInnerHTML={{ __html: renderCardSvg(content, { format, audience }) }}
     />
   );
 }

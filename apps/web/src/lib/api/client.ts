@@ -40,6 +40,9 @@ import type {
   PromotionInput,
   PromptResult,
   Provider,
+  PublishChoices,
+  PublishPreview,
+  PublishState,
   ReconDecisionInput,
   ReconGroup,
   ReconRunResult,
@@ -260,6 +263,18 @@ export const api = {
       mime: response.headers.get("content-type") ?? "application/octet-stream",
     };
   },
+  getPublishState: () => request<PublishState>("/api/me/public-profile"),
+  setHandle: (handle: string) =>
+    request<PublishState>("/api/me/public-profile/handle", { method: "PUT", body: { handle } }),
+  previewPublic: (choices: PublishChoices) =>
+    request<PublishPreview>("/api/me/public-profile/preview", { method: "POST", body: choices }),
+  publishProfile: (choices: PublishChoices, previewHash: string) =>
+    request<PublishState>("/api/me/public-profile/publish", {
+      method: "POST",
+      body: { choices, preview_hash: previewHash, confirm: true },
+    }),
+  unpublishProfile: () =>
+    request<PublishState>("/api/me/public-profile/unpublish", { method: "POST", body: {} }),
   deleteCard: (id: string) =>
     request<{ deleted: boolean; revisions_deleted: number }>(
       `/api/cards/${encodeURIComponent(id)}`,

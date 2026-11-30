@@ -492,3 +492,76 @@ export interface AvatarList {
   max_avatars: number;
   quota: Record<string, AiQuota>;
 }
+
+// ---- public profiles (spec 09) ----------------------------------------------------------------
+export interface PublicCard {
+  id: string;
+  lens: string;
+  title: string;
+  description: string;
+  claims: {
+    category: string;
+    label: string;
+    value: string;
+    kind: "stated" | "observed" | "inferred";
+  }[];
+  art: {
+    palette: import("@untold/card-renderer").Palette;
+    motif: import("@untold/card-renderer").Motif;
+    composition: import("@untold/card-renderer").Composition;
+    seed: string;
+  };
+}
+
+/** Exactly what a visitor receives. Built only from the API's allowlist serializer. */
+export interface PublicProfileBody {
+  handle: string | null;
+  display_name: string | null;
+  introduction: string | null;
+  interests: { id: string; label: string }[];
+  attributes: { id: string; category: string; label: string; value: string }[];
+  cards: PublicCard[];
+  has_avatar: boolean;
+  published_at?: string | null;
+}
+
+export interface PublishChoices {
+  show_display_name: boolean;
+  show_introduction: boolean;
+  show_interests: boolean;
+  card_ids: string[];
+  avatar_id: string | null;
+}
+
+export interface PublishState {
+  handle: string | null;
+  published: boolean;
+  published_at: string | null;
+  revision: number | null;
+  url_path: string | null;
+  choices: PublishChoices;
+  cards: {
+    id: string;
+    lens: string;
+    title: string;
+    publishable: boolean;
+    blocked_labels: string[];
+  }[];
+  avatars: { id: string; created_at: string; used_photo: boolean; selected: boolean }[];
+  max_cards: number;
+  display_name: string | null;
+  has_introduction: boolean;
+  interest_count: number;
+}
+
+export interface PublishPreview {
+  handle: string | null;
+  body: PublicProfileBody;
+  preview_hash: string;
+  empty: boolean;
+  can_publish: boolean;
+  blocked_cards: { id: string; reason: string; blocked_labels: string[] }[];
+  avatar_unavailable: boolean;
+  notes: string[];
+  withheld: { attributes: number; cards: number };
+}
