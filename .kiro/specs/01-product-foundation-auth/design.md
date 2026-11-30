@@ -7,7 +7,7 @@
 - `packages/ui/tokens`: initial Haunted tokens from `design-system.md`.
 
 ## Data (`database/migrations/0001_profiles.sql`)
-`profiles(user_id uuid pk references auth.users, handle text unique null, display_name text null, created_at timestamptz default now())`. RLS: owner can select/update own row. A trigger creates the row on `auth.users` insert.
+`profiles(user_id uuid pk references auth.users on delete cascade, display_name text null (1-40 chars, validated), created_at, updated_at)`. RLS: `authenticated` can select its own row and update only `display_name` of its own row; no insert or delete; `anon` has no access; `service_role` is separate and cannot change `user_id` or `created_at`. A SECURITY DEFINER trigger creates the row on `auth.users` insert from the approved metadata field only. `handle` is added by spec 09 (migration 0009). Details: `database/README.md`.
 
 ## API
 | Method | Path | Auth | Result |

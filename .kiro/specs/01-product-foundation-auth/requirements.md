@@ -5,7 +5,7 @@ A running web + API skeleton where a user can sign up, sign in, sign out, and re
 
 ## Requirements
 1. WHEN a visitor opens `/` THEN the system SHALL show the Haunted Mirror landing with a working "Enter the mirror" action leading to sign-in.
-2. WHEN a visitor signs up with email and password (or magic link) via Supabase Auth THEN the system SHALL create an account and a `profiles` row with `user_id`, `handle` (null until chosen), `created_at`.
+2. WHEN a visitor signs up with email and password (or magic link) via Supabase Auth THEN the system SHALL create an account and a `profiles` row with `user_id`, an optional validated `display_name` (taken only from the approved signup metadata field `display_name`), `created_at` and `updated_at`. (`handle` moved to spec 09's migration so its uniqueness and reserved-word rules are enforced in one place.)
 3. WHEN a request reaches a protected API route without a valid Supabase JWT THEN the API SHALL return 401 `{code:"unauthenticated"}`.
 4. WHEN a valid JWT is supplied THEN the API SHALL derive `user_id` from the token only and ignore any client-supplied user id.
 5. WHEN a signed-in user requests `GET /api/me` THEN the system SHALL return their own profile.
