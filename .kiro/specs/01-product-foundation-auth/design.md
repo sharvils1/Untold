@@ -2,7 +2,7 @@
 
 ## Components
 - `apps/web`: Next.js App Router, Tailwind, `@supabase/ssr` for session cookies. Routes: `/`, `/sign-in`, `/app` (guarded by middleware).
-- `services/api/app/auth`: dependency `current_user()` verifying the Supabase JWT (HS256 with `SUPABASE_JWT_SECRET`, or JWKS if the project uses asymmetric keys; confirm in task 1). Returns `AuthUser(user_id, email)`.
+- `services/api/app/auth`: dependency `current_user()` verifying the Supabase JWT. Decision (task 1.3): asymmetric JWKS verification by default (ES256; RS256 only if configured), legacy HS256 only behind `SUPABASE_AUTH_MODE=hs256`. Algorithms come from configuration, never from the token header; failures are closed (401 invalid, 503 unavailable). Returns `AuthUser(user_id, email)`. See `docs/kiro-usage/supabase-auth-connection.md`.
 - `services/api/app/config.py`: Pydantic `Settings` reading env; startup validation.
 - `packages/ui/tokens`: initial Haunted tokens from `design-system.md`.
 

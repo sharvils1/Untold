@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import urlparse
 
-from pydantic import SecretStr, ValidationError, field_validator
+from pydantic import Field, SecretStr, ValidationError, ValidationInfo, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -50,28 +50,28 @@ class Settings(_Base):
         return v.upper() if isinstance(v, str) else v
 
 
+def _check_https_url(v: str) -> str:
+    u = urlparse(v)
+    local = u.hostname in {"localhost", "127.0.0.1"}
+    if not u.hostname or u.scheme not in {"http", "https"} or (u.scheme == "http" and not local):
+        raise ValueError("must be an https URL (http allowed only for localhost)")
+    return v
+
+
 class SupabaseSettings(_Base):
-    """Required only by modules that use Supabase (auth, storage, database)."""
+    """Required only by modules that use Supabase (storage, database)."""
 
     supabase_url: str
     supabase_anon_key: SecretStr
     supabase_service_role_key: SecretStr
     database_url: SecretStr
-    # Needed only if tokens are verified with HS256 (decided in task 1.3).
+    # Token verification uses AuthSettings; this field remains for the legacy HS256 mode.
     supabase_jwt_secret: SecretStr | None = None
 
     @field_validator("supabase_url")
     @classmethod
     def _url(cls, v: str) -> str:
-        u = urlparse(v)
-        local = u.hostname in {"localhost", "127.0.0.1"}
-        if (
-            not u.hostname
-            or u.scheme not in {"http", "https"}
-            or (u.scheme == "http" and not local)
-        ):
-            raise ValueError("must be an https URL (http allowed only for localhost)")
-        return v
+        return _check_https_url(v)
 
     @field_validator("database_url")
     @classmethod
@@ -79,6 +79,66 @@ class SupabaseSettings(_Base):
         if urlparse(v.get_secret_value()).scheme not in {"postgresql", "postgres"}:
             raise ValueError("must be a postgresql:// URL")
         return v
+
+
+JWKS_ALGORITHMS = ("ES256", "RS256")  # the only asymmetric algorithms we will ever accept
+
+
+class AuthSettings(_Base):
+    """Token verification settings. Needs only SUPABASE_URL in the default JWKS mode.
+
+    Modes: `jwks` (default, asymmetric keys fetched from the project) or `hs256`
+    (legacy shared secret, must be chosen explicitly).
+    """
+
+    supabase_url: str
+    supabase_auth_mode: Literal["jwks", "hs256"] = "jwks"
+    # Comma-separated allowlist for jwks mode. RS256 is accepted only if listed here.
+    supabase_jwt_algorithms: str = "ES256"
+    supabase_jwt_audience: str = "authenticated"
+    supabase_jwt_issuer: str | None = None  # default: <SUPABASE_URL>/auth/v1
+    supabase_jwks_url: str | None = None  # default: <issuer>/.well-known/jwks.json
+    supabase_jwt_secret: SecretStr | None = Field(default=None, validate_default=True)
+
+    @field_validator("supabase_url", "supabase_jwks_url")
+    @classmethod
+    def _https(cls, v: str | None) -> str | None:
+        return None if v is None else _check_https_url(v)
+
+    @field_validator("supabase_jwt_algorithms")
+    @classmethod
+    def _algs(cls, v: str, info: ValidationInfo) -> str:
+        if info.data.get("supabase_auth_mode") == "jwks":
+            algs = [a.strip().upper() for a in v.split(",") if a.strip()]
+            if not algs or any(a not in JWKS_ALGORITHMS for a in algs):
+                raise ValueError("must list ES256 and/or RS256")
+        return v
+
+    @field_validator("supabase_jwt_secret")
+    @classmethod
+    def _secret(cls, v: SecretStr | None, info: ValidationInfo) -> SecretStr | None:
+        if info.data.get("supabase_auth_mode") == "hs256":
+            if v is None:
+                raise ValueError("required when SUPABASE_AUTH_MODE=hs256")
+            if len(v.get_secret_value()) < 32:
+                raise ValueError("must be at least 32 characters")
+        return v
+
+    @property
+    def algorithms(self) -> tuple[str, ...]:
+        if self.supabase_auth_mode == "hs256":
+            return ("HS256",)
+        return tuple(
+            a.strip().upper() for a in self.supabase_jwt_algorithms.split(",") if a.strip()
+        )
+
+    @property
+    def issuer(self) -> str:
+        return self.supabase_jwt_issuer or f"{self.supabase_url.rstrip('/')}/auth/v1"
+
+    @property
+    def jwks_url(self) -> str:
+        return self.supabase_jwks_url or f"{self.issuer.rstrip('/')}/.well-known/jwks.json"
 
 
 class OpenAISettings(_Base):
@@ -111,6 +171,10 @@ def get_settings(env_file: Path | None = DEFAULT_ENV_FILE) -> Settings:
 
 def get_supabase_settings(env_file: Path | None = DEFAULT_ENV_FILE) -> SupabaseSettings:
     return _load(SupabaseSettings, "supabase", env_file)
+
+
+def get_auth_settings(env_file: Path | None = DEFAULT_ENV_FILE) -> AuthSettings:
+    return _load(AuthSettings, "auth", env_file)
 
 
 def get_openai_settings(env_file: Path | None = DEFAULT_ENV_FILE) -> OpenAISettings:

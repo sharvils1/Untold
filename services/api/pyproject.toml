@@ -5,7 +5,9 @@ description = "UNTOLD API (FastAPI modular monolith)"
 requires-python = ">=3.12"
 dependencies = [
   "fastapi>=0.115",
+  "httpx>=0.27",
   "pydantic-settings>=2.6",
+  "pyjwt[crypto]>=2.9",
   "uvicorn[standard]>=0.32",
 ]
 
@@ -13,7 +15,6 @@ dependencies = [
 dev = [
   "pytest>=8",
   "hypothesis>=6.100",
-  "httpx>=0.27",
   "ruff>=0.8",
 ]
 
@@ -24,6 +25,7 @@ package = false
 pythonpath = [".", "../../tests"]
 testpaths = ["../../tests"]
 addopts = "-p no:cacheprovider"
+markers = ["live: needs real external services; skipped unless configured"]
 
 [tool.ruff]
 line-length = 100
