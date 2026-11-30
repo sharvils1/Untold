@@ -29,6 +29,7 @@ class AttributeOut(BaseModel):
     status: Literal["confirmed", "edited", "removed"]
     visibility: Literal["private", "connections", "public"]
     version: int
+    promoted_decision_id: int | None
     support: Support
     source_count: int
     created_at: datetime

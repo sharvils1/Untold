@@ -15,7 +15,7 @@ from app.review.schemas import EvidenceOut
 _ATTR_COLS = (
     "a.id, a.attr_key as key, a.origin, a.category, a.label, a.value, a.original_label,"
     " a.original_value, a.basis, a.confidence::float8 as confidence, a.status, a.visibility,"
-    " a.version, a.created_at, a.updated_at, a.removed_at"
+    " a.version, a.promoted_decision_id, a.created_at, a.updated_at, a.removed_at"
 )
 
 
@@ -124,7 +124,7 @@ def active_key_holder(conn: psycopg.Connection, user_id: uuid.UUID, key: str) ->
 def decision_promoted(conn: psycopg.Connection, user_id: uuid.UUID, decision_id: int) -> bool:
     row = conn.execute(
         "select 1 from public.identity_attributes"
-        " where user_id = %s and promoted_decision_id = %s limit 1",
+        " where user_id = %s and promoted_decision_id = %s and status <> 'removed' limit 1",
         [user_id, decision_id],
     ).fetchone()
     return row is not None

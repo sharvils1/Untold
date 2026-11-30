@@ -13,6 +13,7 @@ vi.mock("@/lib/api/client", () => ({
   ApiError: class extends Error {},
   api: {
     getReconciliation: async () => state.view,
+    getIdentity: async () => ({ revision: 0, attributes: [], removed: [], latest_snapshot: null }),
     getProviders: async () => [
       { id: "claude", label: "Claude", summary: "" },
       { id: "chatgpt", label: "ChatGPT", summary: "" },
@@ -20,6 +21,7 @@ vi.mock("@/lib/api/client", () => ({
   },
 }));
 vi.mock("./actions", () => ({ reconcileAction: vi.fn(), decideGroupAction: vi.fn() }));
+vi.mock("../identity/actions", () => ({ promoteAction: vi.fn() }));
 
 import ReconcilePage from "./page";
 

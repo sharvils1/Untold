@@ -16,6 +16,7 @@ import { ReconcileButton } from "@/components/reconcile/ReconcileButton";
 import { reconcileCopy } from "@/copy/haunted";
 import { api } from "@/lib/api/client";
 import type { GroupKind } from "@/lib/api/types";
+import { promoteAction } from "../identity/actions";
 import { decideGroupAction, reconcileAction } from "./actions";
 
 export const metadata: Metadata = { title: "Compare your assistants" };
@@ -24,15 +25,22 @@ export const dynamic = "force-dynamic";
 const ORDER: GroupKind[] = ["contradiction", "variation", "agreement", "unique"];
 
 export default async function ReconcilePage() {
-  let view, providers;
+  let view, providers, identity;
   try {
-    [view, providers] = await Promise.all([api.getReconciliation(), api.getProviders()]);
+    [view, providers, identity] = await Promise.all([
+      api.getReconciliation(),
+      api.getProviders(),
+      api.getIdentity(),
+    ]);
   } catch (error) {
     return failureView(error, "/app/reconcile");
   }
   const labels = Object.fromEntries(providers.map((p) => [p.id, p.label]));
   const run = view.run;
   const current = run !== null && !view.stale;
+  const promotedDecisionIds = identity.attributes.flatMap((a) =>
+    a.promoted_decision_id === null ? [] : [a.promoted_decision_id],
+  );
 
   return (
     <Section className="pt-12 sm:pt-16">
@@ -125,6 +133,8 @@ export default async function ReconcilePage() {
                             runId={run.id}
                             labels={labels}
                             decide={decideGroupAction}
+                            promote={promoteAction}
+                            promotedDecisionIds={promotedDecisionIds}
                           />
                         </li>
                       ))}

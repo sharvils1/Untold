@@ -1,4 +1,4 @@
-import type { Basis, DiscoveryStatus, Evidence } from "@/lib/api/types";
+import type { Basis, DiscoveryStatus, Evidence, IdentityBasis } from "@/lib/api/types";
 
 export const basisLabel: Record<Basis, string> = {
   explicit: "Stated",
@@ -48,3 +48,7 @@ export function confidenceLabel(confidence: number): string {
 }
 
 export const shortId = (id: string) => id.slice(0, 8);
+
+export function identityBasisLabel(basis: IdentityBasis): string {
+  return basis === "user_stated" ? "Written by you" : basisLabel[basis];
+}

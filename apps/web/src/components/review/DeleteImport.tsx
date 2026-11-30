@@ -76,7 +76,8 @@ export function DeleteImport({
       <Text size="small">
         This permanently deletes this {providerLabel} import and every discovery from it, including
         your confirmations, edits and rejections. It cannot be undone. To bring it back you would
-        copy a new prompt and paste a new reply.
+        copy a new prompt and paste a new reply. Statements you already added to your identity stay
+        there, marked as having lost their source, until you remove them.
       </Text>
       {error ? (
         <p role="alert" className="mt-3 text-sm text-danger">

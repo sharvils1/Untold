@@ -189,3 +189,118 @@ export interface ReconDecisionInput {
   label?: string;
   value?: string;
 }
+
+// ---- canonical identity (spec 05) ----------------------------------------------------------
+export type IdentityOrigin = "promoted" | "authored";
+export type IdentityBasis = Basis | "user_stated";
+export type IdentityStatus = "confirmed" | "edited" | "removed";
+export type Visibility = "private" | "connections" | "public";
+export type Support = "authored" | "supported" | "source_rejected" | "source_deleted";
+
+export interface IdentityAttribute {
+  id: string;
+  key: string;
+  origin: IdentityOrigin;
+  category: string;
+  label: string;
+  value: string;
+  original_label: string;
+  original_value: string;
+  basis: IdentityBasis;
+  confidence: number | null;
+  status: IdentityStatus;
+  visibility: Visibility;
+  version: number;
+  promoted_decision_id: number | null;
+  support: Support;
+  source_count: number;
+  created_at: string;
+  updated_at: string;
+  removed_at: string | null;
+}
+
+export interface IdentitySource {
+  role: "chosen" | "supporting";
+  state: "available" | "rejected" | "deleted";
+  provider: string | null;
+  extraction_id: string | null;
+  label: string | null;
+  value: string | null;
+  basis: string | null;
+  confidence: number | null;
+  evidence: Evidence[];
+}
+
+export interface IdentityHistoryEntry {
+  revision: number;
+  action: string;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface IdentityAttributeDetail {
+  attribute: IdentityAttribute;
+  sources: IdentitySource[];
+  history: IdentityHistoryEntry[];
+}
+
+export interface SnapshotSummary {
+  id: string;
+  version: number;
+  revision: number;
+  content_hash: string;
+  attribute_count: number;
+  created_at: string;
+}
+
+export interface SnapshotEntry {
+  id: string;
+  key: string;
+  category: string;
+  label: string;
+  value: string;
+  basis: IdentityBasis;
+  confidence: string | null;
+  visibility: Visibility;
+  origin: IdentityOrigin;
+  edited: boolean;
+}
+
+export interface Snapshot extends SnapshotSummary {
+  content: { format: number; attributes: SnapshotEntry[] };
+}
+
+export interface IdentityView {
+  revision: number;
+  attributes: IdentityAttribute[];
+  removed: IdentityAttribute[];
+  latest_snapshot: SnapshotSummary | null;
+}
+
+export interface IdentityRevision {
+  revision: number;
+  action: string;
+  created_at: string;
+  changes: {
+    attribute_id: string;
+    action: string;
+    before: Record<string, unknown> | null;
+    after: Record<string, unknown>;
+  }[];
+}
+
+export interface PromotionInput {
+  group_id: string;
+  run_id: string;
+  decision_id: number;
+  confirm: true;
+}
+
+export interface AttributeUpdate {
+  expected_version: number;
+  label?: string;
+  value?: string;
+  visibility?: "private" | "public";
+  confirm_public?: boolean;
+}

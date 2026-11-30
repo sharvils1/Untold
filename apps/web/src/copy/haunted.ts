@@ -16,6 +16,7 @@ export const nav = [
 export const navSignedIn = [
   { href: "/", label: "The mirror" },
   { href: "/app", label: "Your reflection" },
+  { href: "/app/identity", label: "Identity" },
 ] as const;
 
 export const hero = {
@@ -219,4 +220,40 @@ export const reconcileCopy = {
     title: "One source so far",
     text: "Agreement needs a second perspective. Bring back a reply from another assistant to see where they meet.",
   },
+} as const;
+
+export const identityCopy = {
+  eyebrow: "Your identity",
+  title: "What you have kept",
+  lead: "Only what you chose to keep lives here. Nothing arrives on its own, everything starts private, and you can change or remove any of it.",
+  empty: {
+    title: "Nothing kept yet",
+    text: "Compare what your assistants said, decide what is true, then add it here. You can also write something yourself.",
+  },
+  sections: {
+    promoted: {
+      title: "From your assistants",
+      lead: "Statements you confirmed after comparing what your assistants said.",
+    },
+    authored: { title: "Written by you", lead: "Statements in your own words." },
+  },
+  support: {
+    authored: "Written by you",
+    supported: "Backed by an assistant's reply",
+    source_rejected: "A source was rejected by you",
+    source_deleted: "Its source was deleted",
+  },
+  supportHelp: {
+    source_rejected:
+      "You rejected a discovery this came from. The statement stays because you confirmed it, but it is not shown publicly until the source is restored.",
+    source_deleted:
+      "The import it came from was deleted, so its evidence is gone. The statement stays because you confirmed it, but it cannot be made public.",
+  },
+  visibility: {
+    private: "Private",
+    connections: "Connections",
+    public: "Public",
+  },
+  publicNote:
+    "Public here means eligible. Nothing is shown to anyone else yet. You will choose what to publish later.",
 } as const;

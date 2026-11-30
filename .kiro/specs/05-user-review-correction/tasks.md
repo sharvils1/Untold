@@ -8,9 +8,9 @@
 - [x] 5.5 Snapshot service and public preview. Tests: integration (determinism, unchanged, stale revision, immutability via API, privacy).
 - [x] 5.6 Routes and schemas under `/api/identity`. Tests: integration (auth, 404 cross-user, validation, no body logging).
 - [x] 5.7 Property tests for identity invariants over random action sequences on PostgreSQL.
-- [ ] 5.8 Web identity experience: `/app/identity`, attribute detail, versions, promotion button on reconcile cards, copy. Tests: component tests.
-- [ ] 5.9 Playwright journey (promote, evidence, edit, author, public with confirmation, remove, restore, snapshot, history) and the full regression run.
-- [ ] 5.10 Evidence document `docs/kiro-usage/phase-5-evidence.md`, README and cross-references.
+- [x] 5.8 Web identity experience: `/app/identity`, attribute detail, versions, promotion button on reconcile cards, copy. Tests: component tests.
+- [x] 5.9 Playwright journey (promote, evidence, edit, author, public with confirmation, remove, restore, snapshot, history) and the full regression run.
+- [x] 5.10 Evidence document `docs/kiro-usage/phase-5-evidence.md`, README and cross-references.
 
 ## Open (not part of this spec)
 - Task 4.9 and spec 03 task 3.6: real multi-provider verification. Everything here is verified on test-authored data only.

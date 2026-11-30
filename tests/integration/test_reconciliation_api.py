@@ -324,10 +324,8 @@ def test_accepting_a_proposal_is_recorded_and_not_a_confirmed_identity(two_sourc
     d = r.json()["decision"]
     assert d["action"] == "accept" and d["chosen_discovery_ids"] == [g["proposed"]["discovery_id"]]
     assert by_key(latest(s))["interest/folklore"]["decision"]["id"] == d["id"]
-    tables = {
-        r[0] for r in s.admin.execute("select tablename from pg_tables where schemaname='public'")
-    }
-    assert not {"identity_attributes", "identities"} & tables  # nothing promoted to identity
+    # Nothing is promoted to the canonical identity (migration 0008): it stays empty.
+    assert s.admin.execute("select count(*) from public.identity_attributes").fetchone()[0] == 0
 
 
 def test_contradictions_need_the_users_choice_and_never_default(two_sources):

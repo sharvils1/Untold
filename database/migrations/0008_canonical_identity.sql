@@ -108,7 +108,7 @@ create unique index if not exists identity_attributes_active_key
   on public.identity_attributes (user_id, attr_key) where status <> 'removed';
 create unique index if not exists identity_attributes_decision_key
   on public.identity_attributes (user_id, promoted_decision_id, attr_key)
-  where promoted_decision_id is not null;
+  where promoted_decision_id is not null and status <> 'removed';
 create index if not exists identity_attributes_user_idx on public.identity_attributes (user_id, status);
 alter table public.identity_attributes enable row level security;
 create or replace function public.identity_attributes_before_update()

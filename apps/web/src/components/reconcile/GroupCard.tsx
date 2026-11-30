@@ -1,11 +1,15 @@
 "use client";
 
 import { Button, Card, Heading, Input, Text } from "@untold/ui";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import type { ReconAction, ReconDecisionInput, ReconGroup } from "@/lib/api/types";
 import { basisLabel, confidenceLabel, kindLabel } from "@/lib/extraction/format";
+import type { IdentityActionResult } from "@/app/app/identity/actions";
+import type { PromotionInput } from "@/lib/api/types";
 import type { ReconActionResult } from "@/lib/extraction/types";
+import { PromoteButton } from "@/components/identity/PromoteButton";
 
 export interface GroupCardProps {
   group: ReconGroup;
@@ -13,6 +17,10 @@ export interface GroupCardProps {
   /** provider id to display name */
   labels: Record<string, string>;
   decide: (groupId: string, body: ReconDecisionInput) => Promise<ReconActionResult>;
+  /** Present only when promotion is available. A decision alone never changes the identity. */
+  promote?: (body: PromotionInput) => Promise<IdentityActionResult>;
+  /** Decision ids already in the identity. */
+  promotedDecisionIds?: number[];
 }
 
 const badge = "rounded-pill border px-2.5 py-0.5 text-xs font-medium";
@@ -51,7 +59,14 @@ function decisionText(group: ReconGroup, labels: Record<string, string>): string
   }
 }
 
-export function GroupCard({ group: g, runId, labels, decide }: GroupCardProps) {
+export function GroupCard({
+  group: g,
+  runId,
+  labels,
+  decide,
+  promote,
+  promotedDecisionIds = [],
+}: GroupCardProps) {
   const router = useRouter();
   const [picked, setPicked] = useState<string[]>([]);
   const [editing, setEditing] = useState(false);
@@ -108,6 +123,11 @@ export function GroupCard({ group: g, runId, labels, decide }: GroupCardProps) {
   }
 
   const note = decisionText(g, labels);
+  const promotable =
+    g.decision !== null &&
+    ["accept", "edit", "keep_multiple"].includes(g.decision.action) &&
+    !promotedDecisionIds.includes(g.decision.id);
+  const promoted = g.decision !== null && promotedDecisionIds.includes(g.decision.id);
   return (
     <Card tone="raised" aria-label={`Comparison: ${title}`}>
       <div className="flex flex-wrap items-center gap-2">
@@ -230,6 +250,23 @@ export function GroupCard({ group: g, runId, labels, decide }: GroupCardProps) {
         <p role="status" className="mt-3 rounded-card border border-accent/60 p-3 text-sm">
           {note}
         </p>
+      ) : null}
+      {promoted ? (
+        <p role="status" className="mt-3 rounded-card border border-accent/60 p-3 text-sm">
+          This is in your identity.{" "}
+          <Link href="/app/identity" className="text-accent underline underline-offset-4">
+            See your identity
+          </Link>
+        </p>
+      ) : null}
+      {promotable && promote && g.decision ? (
+        <PromoteButton
+          groupId={g.id}
+          runId={runId}
+          decisionId={g.decision.id}
+          title={title}
+          promote={promote}
+        />
       ) : null}
       {g.previous_decision_outdated && !g.decision ? (
         <p role="status" className="mt-3 rounded-card border border-accent-2/60 p-3 text-sm">

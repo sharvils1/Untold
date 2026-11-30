@@ -7,21 +7,29 @@
 import { readPublicConfig } from "@/lib/config";
 import { createServerSupabase } from "@/lib/supabase/server";
 import type {
+  AttributeUpdate,
   Decision,
   DeleteResult,
   Discovery,
   ExtractionReview,
   ExtractionSummary,
+  IdentityAttribute,
+  IdentityAttributeDetail,
+  IdentityRevision,
+  IdentityView,
   ImportResult,
   Interest,
   Profile,
   ProfileInput,
+  PromotionInput,
   PromptResult,
   Provider,
   ReconDecisionInput,
   ReconGroup,
   ReconRunResult,
   ReconciliationView,
+  Snapshot,
+  SnapshotSummary,
 } from "./types";
 
 export class ApiError extends Error {
@@ -105,6 +113,40 @@ export const api = {
     request<ReconGroup>(`/api/reconciliation/groups/${encodeURIComponent(groupId)}/decisions`, {
       method: "POST",
       body,
+    }),
+  getIdentity: () => request<IdentityView>("/api/identity"),
+  getIdentityAttribute: (id: string) =>
+    request<IdentityAttributeDetail>(`/api/identity/attributes/${encodeURIComponent(id)}`),
+  promote: (body: PromotionInput) =>
+    request<{ revision: number; attributes: IdentityAttribute[] }>("/api/identity/promotions", {
+      method: "POST",
+      body,
+    }),
+  authorAttribute: (body: { category: string; label: string; value: string }) =>
+    request<IdentityAttribute>("/api/identity/attributes", { method: "POST", body }),
+  updateAttribute: (id: string, body: AttributeUpdate) =>
+    request<IdentityAttribute>(`/api/identity/attributes/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body,
+    }),
+  removeAttribute: (id: string, expectedVersion: number) =>
+    request<IdentityAttribute>(`/api/identity/attributes/${encodeURIComponent(id)}/remove`, {
+      method: "POST",
+      body: { expected_version: expectedVersion },
+    }),
+  restoreAttribute: (id: string, expectedVersion: number) =>
+    request<IdentityAttribute>(`/api/identity/attributes/${encodeURIComponent(id)}/restore`, {
+      method: "POST",
+      body: { expected_version: expectedVersion },
+    }),
+  getRevisions: () => request<IdentityRevision[]>("/api/identity/revisions"),
+  getSnapshots: () => request<SnapshotSummary[]>("/api/identity/snapshots"),
+  getSnapshot: (id: string) =>
+    request<Snapshot>(`/api/identity/snapshots/${encodeURIComponent(id)}`),
+  saveSnapshot: (expectedRevision: number) =>
+    request<{ status: "created" | "unchanged"; snapshot: Snapshot }>("/api/identity/snapshots", {
+      method: "POST",
+      body: { expected_revision: expectedRevision },
     }),
   decide: (discoveryId: string, decision: Decision) =>
     request<Discovery>(`/api/review/discoveries/${encodeURIComponent(discoveryId)}`, {
