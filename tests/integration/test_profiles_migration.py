@@ -394,6 +394,132 @@ def test_authenticated_cannot_read_auth_users(two_users):
             c.execute("select * from auth.users")
 
 
+# ---- the three layers that protect ownership, each proven on its own -------------------------
+# Ownership of a profile is protected by (1) column privileges, (2) the BEFORE UPDATE trigger and
+# (3) the update policy's WITH CHECK. Layers 1 and 2 hide layer 3 in normal operation (found by
+# mutation testing in task 1.4). Each test below removes the other layers so it fails if that
+# layer alone is weakened.
+USER_C = uuid.UUID("cccccccc-cccc-4ccc-8ccc-cccccccccccc")
+
+
+@pytest.fixture
+def takeover_setup(two_users):
+    """User C exists in auth.users but has no profile, so a row can be moved to C's id."""
+    add_user(two_users, USER_C, {"display_name": "Cy"})
+    two_users.execute("delete from public.profiles where user_id=%s", [USER_C])
+    return two_users
+
+
+def move_row(conn, target, *, with_where=False):
+    """Try to move the caller's row to another owner id.
+
+    Without a WHERE clause the statement reads no columns, so only the UPDATE policy applies. With a
+    WHERE clause PostgreSQL also applies the SELECT policy to the new row (an extra layer), which
+    would hide a weakened WITH CHECK.
+    """
+    where = " where user_id=%s" if with_where else ""
+    params = [target, USER_A] if with_where else [target]
+    with acting_as(conn, "authenticated", USER_A) as c:
+        c.execute(f"update public.profiles set user_id=%s{where}", params)  # noqa: S608
+
+
+def test_with_check_alone_blocks_ownership_transfer(takeover_setup):
+    db = takeover_setup
+    db.execute("grant update (user_id) on public.profiles to authenticated")  # layer 1 removed
+    db.execute(
+        "alter table public.profiles disable trigger profiles_before_update"
+    )  # layer 2 removed
+    with pytest.raises(errors.InsufficientPrivilege) as e:
+        move_row(db, USER_C)
+    assert "row-level security" in str(e.value)  # the WITH CHECK, not a column privilege
+    assert profile(db, USER_A)[1] == "Ada" and profile(db, USER_C) is None
+
+
+def test_with_check_alone_blocks_taking_over_an_existing_profile_id(takeover_setup):
+    db = takeover_setup
+    db.execute("grant update (user_id) on public.profiles to authenticated")
+    db.execute("alter table public.profiles disable trigger profiles_before_update")
+    with pytest.raises(errors.InsufficientPrivilege) as e:
+        move_row(db, USER_B)
+    assert "row-level security" in str(e.value)
+    assert profile(db, USER_B)[1] == "Bob"
+
+
+def test_with_check_still_allows_a_write_that_stays_in_scope(takeover_setup):
+    """Control: the same setup accepts an in-scope write, so the tests above are not vacuous."""
+    db = takeover_setup
+    db.execute("grant update (user_id) on public.profiles to authenticated")
+    db.execute("alter table public.profiles disable trigger profiles_before_update")
+    move_row(db, USER_A)  # user_id unchanged: new row still belongs to the caller
+    with acting_as(db, "authenticated", USER_A) as c:
+        c.execute("update public.profiles set display_name='Still Mine' where user_id=%s", [USER_A])
+    assert profile(db, USER_A)[1] == "Still Mine"
+
+
+def test_select_policy_is_an_extra_layer_when_the_update_reads_columns(takeover_setup):
+    """With the UPDATE policy's WITH CHECK removed, a filtered UPDATE is still blocked by the SELECT
+    policy applied to the new row. This is why the WITH CHECK tests use an unfiltered UPDATE."""
+    db = takeover_setup
+    db.execute("grant update (user_id) on public.profiles to authenticated")
+    db.execute("alter table public.profiles disable trigger profiles_before_update")
+    db.execute("alter policy profiles_update_own on public.profiles with check (true)")
+    with pytest.raises(errors.InsufficientPrivilege) as e:
+        move_row(db, USER_C, with_where=True)
+    assert "row-level security" in str(e.value)
+    assert profile(db, USER_A)[1] == "Ada"
+
+
+def test_update_policy_with_check_open_and_no_other_layer_would_allow_takeover(takeover_setup):
+    """Documents the stakes: with every other layer removed, an unfiltered UPDATE does move the row."""
+    db = takeover_setup
+    db.execute("grant update (user_id) on public.profiles to authenticated")
+    db.execute("alter table public.profiles disable trigger profiles_before_update")
+    db.execute("alter policy profiles_update_own on public.profiles with check (true)")
+    move_row(db, USER_C)  # only the (removed) WITH CHECK would have stopped this
+    assert profile(db, USER_A) is None and profile(db, USER_C)[1] == "Ada"
+
+
+def test_trigger_alone_blocks_ownership_transfer(takeover_setup):
+    db = takeover_setup
+    db.execute("grant update (user_id) on public.profiles to authenticated")  # layer 1 removed
+    db.execute("alter policy profiles_update_own on public.profiles with check (true)")  # layer 3
+    with pytest.raises(errors.CheckViolation) as e:
+        move_row(db, USER_C)
+    assert "immutable" in str(e.value)
+    assert profile(db, USER_A)[1] == "Ada"
+
+
+def test_column_privileges_alone_block_ownership_transfer(takeover_setup):
+    db = takeover_setup
+    db.execute("alter policy profiles_update_own on public.profiles with check (true)")  # layer 3
+    db.execute("alter table public.profiles disable trigger profiles_before_update")  # layer 2
+    with pytest.raises(errors.InsufficientPrivilege) as e:
+        move_row(db, USER_C)
+    assert "permission denied" in str(e.value)
+    assert profile(db, USER_A)[1] == "Ada"
+
+
+def test_without_a_policy_inserts_and_deletes_are_denied_even_if_privileges_are_granted(
+    takeover_setup,
+):
+    """No insert or delete policy exists, so row-level security denies them by default."""
+    db = takeover_setup
+    db.execute(
+        "grant insert, delete on public.profiles to authenticated"
+    )  # privilege layer removed
+    with pytest.raises(errors.InsufficientPrivilege) as e:
+        with acting_as(db, "authenticated", USER_A) as c:
+            c.execute(
+                "insert into public.profiles (user_id, display_name) values (%s, 'Forged')",
+                [USER_C],
+            )
+    assert "row-level security" in str(e.value)
+    with acting_as(db, "authenticated", USER_A) as c:
+        cur = c.execute("delete from public.profiles where user_id in (%s, %s)", [USER_A, USER_B])
+        assert cur.rowcount == 0
+    assert profile(db, USER_A) is not None and profile(db, USER_B) is not None
+
+
 # ---- anonymous access -----------------------------------------------------------------------
 @pytest.mark.parametrize(
     "statement",

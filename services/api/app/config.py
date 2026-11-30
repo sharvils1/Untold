@@ -141,6 +141,35 @@ class AuthSettings(_Base):
         return self.supabase_jwks_url or f"{self.issuer.rstrip('/')}/.well-known/jwks.json"
 
 
+class DatabaseSettings(_Base):
+    """Connection pool settings. Loaded only when the first database-backed request arrives.
+
+    DATABASE_URL must use a restricted login role that can switch to `authenticated` and cannot
+    switch to `service_role` (see database/README.md).
+    """
+
+    database_url: SecretStr
+    db_pool_min_size: int = Field(default=1, ge=0, le=20)
+    db_pool_max_size: int = Field(default=10, ge=1, le=50)
+    db_connect_timeout: int = Field(default=5, ge=1, le=60)  # seconds, per connection attempt
+    db_pool_timeout: float = Field(default=5.0, ge=0.1, le=60)  # seconds to wait for a connection
+    db_statement_timeout_ms: int = Field(default=5000, ge=100, le=60000)
+
+    @field_validator("database_url")
+    @classmethod
+    def _db(cls, v: SecretStr) -> SecretStr:
+        if urlparse(v.get_secret_value()).scheme not in {"postgresql", "postgres"}:
+            raise ValueError("must be a postgresql:// URL")
+        return v
+
+    @field_validator("db_pool_max_size")
+    @classmethod
+    def _max_ge_min(cls, v: int, info: ValidationInfo) -> int:
+        if v < info.data.get("db_pool_min_size", 0):
+            raise ValueError("must be at least DB_POOL_MIN_SIZE")
+        return v
+
+
 class OpenAISettings(_Base):
     """Required only by the image generation module. Model must come from verified access."""
 
@@ -175,6 +204,10 @@ def get_supabase_settings(env_file: Path | None = DEFAULT_ENV_FILE) -> SupabaseS
 
 def get_auth_settings(env_file: Path | None = DEFAULT_ENV_FILE) -> AuthSettings:
     return _load(AuthSettings, "auth", env_file)
+
+
+def get_database_settings(env_file: Path | None = DEFAULT_ENV_FILE) -> DatabaseSettings:
+    return _load(DatabaseSettings, "database", env_file)
 
 
 def get_openai_settings(env_file: Path | None = DEFAULT_ENV_FILE) -> OpenAISettings:

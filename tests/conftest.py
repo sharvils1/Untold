@@ -63,6 +63,27 @@ def db(pg_server, profiles_template):
 
 
 @pytest.fixture(scope="session")
+def shared_database(pg_server, shared_db):
+    """A one-connection request-session pool (restricted login role) on the shared database."""
+    from apiutil import PROPERTY_USERS, add_user, db_settings
+
+    from app.db.pool import Database
+
+    for uid, name in PROPERTY_USERS.items():
+        add_user(shared_db, uid, name)
+    database = Database(
+        db_settings(
+            pg_server.app_url(shared_db.info.dbname), db_pool_min_size=1, db_pool_max_size=1
+        )
+    )
+    database.pool.wait(timeout=10)
+    try:
+        yield database
+    finally:
+        database.close()
+
+
+@pytest.fixture(scope="session")
 def shared_db(pg_server, profiles_template):
     """One migrated database shared by property tests (they roll back their own changes)."""
     name = pg_server.create_database(template=profiles_template)

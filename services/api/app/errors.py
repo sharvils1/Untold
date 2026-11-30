@@ -1,11 +1,17 @@
 """Typed error responses: {code, message, details?}. Never exposes stack traces."""
 
+import logging
+
+import psycopg
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.auth.errors import AuthError
+from app.db.errors import DatabaseUnavailable
+
+log = logging.getLogger("app.errors")
 
 _CODES = {404: "not_found", 405: "method_not_allowed"}
 
@@ -31,6 +37,16 @@ def register_error_handlers(app: FastAPI) -> None:
         return JSONResponse(
             _body(exc.code, exc.public_message), status_code=exc.status, headers=headers
         )
+
+    @app.exception_handler(DatabaseUnavailable)
+    async def database_unavailable(_: Request, exc: DatabaseUnavailable) -> JSONResponse:
+        return JSONResponse(_body(exc.code, exc.public_message), status_code=exc.status)
+
+    @app.exception_handler(psycopg.Error)
+    async def database_error(_: Request, exc: psycopg.Error) -> JSONResponse:
+        # Unexpected database error. Log the class only: messages can contain data or identifiers.
+        log.error("unexpected database error (%s)", type(exc).__name__)
+        return JSONResponse(_body("internal_error", "Internal server error"), status_code=500)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:

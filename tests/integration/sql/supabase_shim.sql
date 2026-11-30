@@ -18,6 +18,18 @@ begin
 end
 $$;
 
+-- A restricted LOGIN role for the API's connection pool. It owns nothing, has no table privileges
+-- of its own, and may switch only to `authenticated`. (Supabase's `authenticator` role is also a
+-- member of service_role; the API deliberately uses a narrower role. See database/README.md.)
+do $$
+begin
+  if not exists (select from pg_roles where rolname = 'app_login') then
+    create role app_login login noinherit;
+  end if;
+end
+$$;
+grant authenticated to app_login;
+
 create schema if not exists auth;
 grant usage on schema auth to anon, authenticated, service_role;
 grant usage on schema public to anon, authenticated, service_role;

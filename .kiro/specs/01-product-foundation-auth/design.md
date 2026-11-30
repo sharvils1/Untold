@@ -13,7 +13,9 @@
 | Method | Path | Auth | Result |
 |---|---|---|---|
 | GET | `/api/health` | none | `{status:"ok"}` |
-| GET | `/api/me` | JWT | own profile |
+| GET | `/api/me` | JWT | own profile `{user_id, display_name, created_at, updated_at}`; 404 if no profile; 503 `database_unavailable` if the database cannot be reached |
+
+Database access (task 1.5): a Psycopg 3 pool; each authenticated request runs in one transaction with `SET LOCAL ROLE authenticated` and transaction-local verified claims, so RLS applies. Never `service_role`. Details in `database/README.md`.
 
 ## Error shape
 `{code, message, details?}` via a single exception handler.

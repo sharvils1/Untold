@@ -19,6 +19,22 @@ Plain SQL migrations in `migrations/`, applied in filename order. Each migration
 
 If PostgreSQL binaries are not found the database tests skip. Set `REQUIRE_DB_TESTS=1` to make that a failure (use this in CI), and `PG_BIN` to point at a PostgreSQL `bin` directory.
 
+## How the API talks to the database (task 1.5)
+`app/db/pool.py` owns a Psycopg 3 connection pool. Each authenticated request opens one transaction that:
+1. switches to the `authenticated` database role with `SET LOCAL ROLE`, and
+2. sets the verified claims with `set_config('request.jwt.claims', ..., true)` (what `auth.uid()` reads) plus a statement timeout.
+
+Both settings are transaction-local, so they disappear at commit or rollback and cannot reach the next borrower of a pooled connection. The transaction commits on success and rolls back on any error. The API never switches to `service_role` for request handling.
+
+Routes open the session themselves (`with database.session(user) as conn:`) instead of using a `yield` dependency. A sync `yield` dependency deadlocks when concurrent requests outnumber the worker threads and the pool; see `app/db/dependency.py`.
+
+### Login role for `DATABASE_URL`
+Use a dedicated restricted role, not `postgres` and not the service-role key:
+- it must be able to `SET ROLE authenticated` (`GRANT authenticated TO <role>`),
+- it must NOT be a member of `service_role`, and must own nothing and hold no table privileges itself.
+
+Supabase's built-in `authenticator` role is also a member of `service_role`, so it can escalate if application code ever allowed it. The tests use a role shaped like the recommended one (`app_login`, created by the test shim). Creating this role on a real project needs a password and is a manual step; it is deliberately not in a migration.
+
 ## Applying to a real Supabase project (not yet done)
 1. Install Docker Desktop and the Supabase CLI, then `supabase init` in the repo root.
 2. The CLI reads `supabase/migrations/<timestamp>_<name>.sql`. Copy `0001_profiles.sql` there (for example `20260101000000_profiles.sql`) and keep the two copies identical, or generate the copy in a script.

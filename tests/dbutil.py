@@ -94,6 +94,23 @@ class TempPostgres:
             dbname=dbname, autocommit=True,
         )  # fmt: skip
 
+    def app_url(self, dbname: str, host: str = "127.0.0.1", port: int | None = None) -> str:
+        """postgresql:// URL for the restricted `app_login` role (created by the shim)."""
+        if not getattr(self, "_app_password_set", False):
+            self._app_password = secrets.token_urlsafe(16)
+            with self.connect() as c:
+                c.execute(
+                    sql.SQL("alter role app_login with password {}").format(
+                        sql.Literal(self._app_password)
+                    )
+                )
+            self._app_password_set = True
+        return f"postgresql://app_login:{self._app_password}@{host}:{port or self.port}/{dbname}"
+
+    @staticmethod
+    def unused_port() -> int:
+        return _free_port()
+
     def version(self) -> str:
         with self.connect() as c:
             return c.execute("show server_version").fetchone()[0]
