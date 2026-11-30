@@ -80,6 +80,11 @@ def _card(raw: Any) -> dict[str, Any] | None:
     }
 
 
+def clean_card(raw: Any) -> dict[str, Any] | None:
+    """One public card from function output, or None. Same rules as the public profile."""
+    return _card(raw)
+
+
 def _published_at(value: Any) -> str | None:
     if isinstance(value, datetime):
         return value.isoformat()

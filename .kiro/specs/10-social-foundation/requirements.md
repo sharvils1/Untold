@@ -102,7 +102,8 @@ popularity numbers, account deletion.
     `social_limits`, editable only by the service role): follow 30/hour, connection request
     10/hour, respond 60/hour, block 20/hour, create Circle 3/hour, join 20/hour, moderation
     60/hour, discovery 120/hour, plus daily ceilings. Over the limit answers 429 `rate_limited`
-    with `Retry-After`.
+    with `Retry-After`. Limits count completed actions and discovery reads; a refused attempt (unknown
+    handle, blocked) rolls back with its transaction and does not use up the budget.
 25. Social state changes are made only through database functions that check the actor, the target,
     blocks, publication, caps and rate limits. The API roles have no table privileges on the social
     tables, so the Supabase data API cannot be used to bypass those checks.

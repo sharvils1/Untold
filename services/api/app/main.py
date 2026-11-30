@@ -18,6 +18,7 @@ from app.profiles.publication_routes import router as publication_router
 from app.profiles.routes import router as profiles_router
 from app.reconciliation.routes import router as reconciliation_router
 from app.review.routes import router as review_router
+from app.social.routes import router as social_router
 
 log = logging.getLogger("app")
 
@@ -54,6 +55,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(avatars_router)
     app.include_router(cards_ai_router)  # before cards_router: static paths first
     app.include_router(cards_router)
+    app.include_router(social_router)
     log.info(
         "Configuration loaded (app_env=%s, log_level=%s)", settings.app_env, settings.log_level
     )
