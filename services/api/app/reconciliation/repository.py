@@ -184,3 +184,13 @@ def insert_decision(
         [user_id, run_id, group["group_key"], group["group_fingerprint"], action, chosen,
          member_ids, label, value],
     )  # fmt: skip
+
+
+def lock_members(conn: psycopg.Connection, user_id: uuid.UUID, group_id: uuid.UUID) -> None:
+    """Share-lock the member discoveries so a concurrent rejection waits for the caller's commit."""
+    conn.execute(
+        "select d.id from public.reconciliation_members m"
+        " join public.discoveries d on d.id = m.discovery_id and d.user_id = m.user_id"
+        " where m.user_id = %s and m.group_id = %s order by d.id for share of d",
+        [user_id, group_id],
+    ).fetchall()

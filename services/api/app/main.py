@@ -8,6 +8,7 @@ from app.config import Settings, get_settings
 from app.errors import register_error_handlers
 from app.extraction.routes import router as extraction_router
 from app.health import router as health_router
+from app.identity.routes import router as identity_router
 from app.profiles.routes import router as profiles_router
 from app.reconciliation.routes import router as reconciliation_router
 from app.review.routes import router as review_router
@@ -40,6 +41,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(extraction_router)
     app.include_router(review_router)
     app.include_router(reconciliation_router)
+    app.include_router(identity_router)
     log.info(
         "Configuration loaded (app_env=%s, log_level=%s)", settings.app_env, settings.log_level
     )

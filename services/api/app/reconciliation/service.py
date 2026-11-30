@@ -3,6 +3,7 @@ append-only. Nothing here changes a discovery, an identity attribute or a visibi
 is logged from labels, values or evidence."""
 
 import uuid
+from dataclasses import dataclass
 
 from app.auth.verifier import AuthUser
 from app.db.pool import Database
@@ -285,3 +286,74 @@ def decide(database: Database, user: AuthUser, group_id: uuid.UUID, body: Decisi
         )
         groups = _groups(conn, user.user_id, latest, observations)
     return next(g for g in groups if g.id == group_id)
+
+
+@dataclass(frozen=True)
+class PromotionSource:
+    """Read-only facts the identity module needs to decide whether a decision can be promoted."""
+
+    group_id: uuid.UUID
+    run_id: uuid.UUID
+    group_key: str
+    kind: str
+    category: str
+    basis: str
+    confidence: float | None
+    members: list[dict]  # discovery_id, label, value, basis, confidence, discovery_status
+    decision: dict | None  # id, action, chosen_discovery_ids, edited_label, edited_value
+    latest_run_id: uuid.UUID | None
+    stale: bool
+
+
+def promotion_source(conn, user_id: uuid.UUID, group_id: uuid.UUID) -> PromotionSource | None:
+    """Facts about one group for promotion, or None when it is not the caller's. Writes nothing.
+    Member discoveries are share-locked for the rest of the transaction."""
+    group = repository.group_by_id(conn, user_id, group_id)
+    if group is None:
+        return None
+    row = next(
+        r for r in repository.run_groups(conn, user_id, group["run_id"]) if r["id"] == group_id
+    )
+    latest = repository.latest_run(conn, user_id)
+    observations = repository.eligible_observations(conn, user_id)
+    stale = latest is None or latest["input_fingerprint"] != input_fingerprint(observations)
+    repository.lock_members(conn, user_id, group_id)
+    members = repository.members(conn, user_id, [group_id])
+    existing = repository.decisions_for(conn, user_id, [group["group_key"]])
+    current, _ = _current_decision(existing, group["group_fingerprint"])
+    return PromotionSource(
+        group_id=group_id,
+        run_id=group["run_id"],
+        group_key=group["group_key"],
+        kind=group["kind"],
+        category=row["category"],
+        basis=row["basis"],
+        confidence=row["confidence"],
+        members=[
+            {
+                "discovery_id": m["discovery_id"],
+                "label": m["label"],
+                "value": m["value"],
+                "basis": m["basis"],
+                "confidence": m["confidence"],
+                "discovery_status": m["discovery_status"],
+            }
+            for m in members
+        ],
+        decision=None
+        if current is None
+        else {
+            "id": current["id"],
+            "action": current["action"],
+            "chosen_discovery_ids": list(current["chosen_discovery_ids"]),
+            "edited_label": current["edited_label"],
+            "edited_value": current["edited_value"],
+        },
+        latest_run_id=latest["id"] if latest else None,
+        stale=stale,
+    )
+
+
+def lock_user(conn, user_id: uuid.UUID) -> None:
+    """Serialize with reconciliation runs and decisions of this user for the transaction."""
+    repository.lock_user(conn, user_id)
