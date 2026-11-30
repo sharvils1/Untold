@@ -6,6 +6,7 @@ presented as a real call in documents or demos.
 
 import base64
 import io
+import time
 
 from PIL import Image
 
@@ -77,6 +78,7 @@ class FakeProvider:
         self.text_reply = grounded  # callable(payload) -> dict, or a dict, or ProviderError
         self.image_reply = None  # bytes, ProviderError, or callable
         self.checked: list[str] = []
+        self.delay = 0.0  # seconds to wait inside a call, so a browser can see the pending state
 
     @property
     def text_available(self):
@@ -91,6 +93,8 @@ class FakeProvider:
 
     def structured_text(self, instructions, payload, schema_name, schema):
         self.text_calls.append({"instructions": instructions, "payload": payload, "schema": schema})
+        if self.delay:
+            time.sleep(self.delay)
         reply = self.text_reply
         if isinstance(reply, ProviderError):
             raise reply
@@ -101,6 +105,8 @@ class FakeProvider:
 
     def _make_image(self, record):
         self.image_calls.append(record)
+        if self.delay:
+            time.sleep(self.delay)
         reply = self.image_reply
         if isinstance(reply, ProviderError):
             raise reply
