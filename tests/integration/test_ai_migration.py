@@ -8,7 +8,7 @@ import pytest
 from dbutil import acting_as, apply_migration
 from psycopg import errors
 from psycopg.types.json import Jsonb
-from test_cards_migration import A, B, HASH, KEY, card, content, count, revision
+from test_cards_migration import HASH, KEY, A, B, card, content, count, revision
 
 IDS = [uuid.uuid4()]
 

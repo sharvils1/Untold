@@ -55,7 +55,7 @@ def _out(row: dict[str, Any], live: dict[str, AttributeOut]) -> CardOut:
         visibility=row["visibility"], origin=row["origin"],
         identity_revision=row["identity_revision"], identity_hash=row["identity_hash"],
         snapshot_id=row["snapshot_id"], variant=row["variant"], content=row["content"],
-        content_hash=row["content_hash"],
+        content_hash=row["content_hash"], provenance=row.get("provenance"),
         freshness="current" if all(s == "current" for s in states.values()) else "outdated",
         claim_states=states, created_at=row["created_at"], updated_at=row["updated_at"],
     )  # fmt: skip
@@ -65,13 +65,15 @@ def _live(state: identity.IdentityState) -> dict[str, AttributeOut]:
     return {str(a.id): a for a in state.attributes}
 
 
-def _write_revision(conn, uid, card_id, revision, origin, state_or_prev, content) -> None:
+def write_revision(
+    conn, uid, card_id, revision, origin, state_or_prev, content, provenance=None
+) -> None:
     """state_or_prev is (identity_revision, identity_hash, snapshot_id)."""
     engine.validate_content(content)
     ir, ih, sid = state_or_prev
     repository.insert_revision(
         conn, uid, card_id, revision, origin, ir, ih, sid, content["variant"], content,
-        engine.content_hash(content),
+        engine.content_hash(content), provenance,
     )  # fmt: skip
 
 
@@ -182,7 +184,7 @@ def generate(database: Database, user: AuthUser, body: GenerateIn) -> tuple[Gene
         meta = (state.revision, state.content_hash, state.snapshot_id)
         for concept in chosen:
             card_id = repository.insert_card(conn, uid, concept.concept_key, concept.lens)
-            _write_revision(conn, uid, card_id, 1, "generated", meta, engine.propose(concept))
+            write_revision(conn, uid, card_id, 1, "generated", meta, engine.propose(concept))
         rows = repository.list_cards(conn, uid)
     live = _live(state)
     made = {c.concept_key for c in chosen}
@@ -200,7 +202,7 @@ def generate(database: Database, user: AuthUser, body: GenerateIn) -> tuple[Gene
 # ---- editing -------------------------------------------------------------------------------
 
 
-def _user_text(text: str, field: str, limit: int) -> str:
+def user_text(text: str, field: str, limit: int) -> str:
     cleaned = clean_text(text, field, limit)
     if sensitive_category(cleaned, ""):
         raise ApiError(
@@ -212,7 +214,7 @@ def _user_text(text: str, field: str, limit: int) -> str:
     return cleaned
 
 
-def _locked_card(conn, uid, card_id, expected_version) -> dict[str, Any]:
+def locked_card(conn, uid, card_id, expected_version) -> dict[str, Any]:
     row = repository.get_card(conn, uid, card_id, lock=True)
     if row is None:
         raise _not_found()
@@ -229,13 +231,13 @@ def edit(database: Database, user: AuthUser, card_id: uuid.UUID, body: EditIn) -
     uid = user.user_id
     with database.session(user) as conn:
         state = identity.identity_state(conn, uid, lock=True)
-        row = _locked_card(conn, uid, card_id, body.expected_version)
+        row = locked_card(conn, uid, card_id, body.expected_version)
         prev = row["content"]
         keep = {**prev, "art": dict(prev["art"])}
         if body.title is not None:
-            keep["title"], keep["title_source"] = _user_text(body.title, "Title", 60), "user"
+            keep["title"], keep["title_source"] = user_text(body.title, "Title", 60), "user"
         if body.description is not None:
-            keep["description"] = _user_text(body.description, "Description", 240)
+            keep["description"] = user_text(body.description, "Description", 240)
             keep["description_source"] = "user"
         if body.art is not None:
             for field, value in body.art.model_dump(exclude_none=True).items():
@@ -249,13 +251,14 @@ def edit(database: Database, user: AuthUser, card_id: uuid.UUID, body: EditIn) -
             if not wanted or not wanted <= {c["attribute_id"] for c in claims}:
                 raise ApiError("invalid_card", "A card keeps 1 or more of its own claims.", 422)
             claims = [c for c in claims if c["attribute_id"] in wanted]
+        unchanged_claims = len(claims) == len(prev["claims"])
         content = engine.compose(claims, prev["lens"], prev["variant"], row["concept_key"],
-                                 keep=keep)  # fmt: skip
+                                 keep=keep, keep_ai=unchanged_claims)  # fmt: skip
         if engine.content_hash(content) == row["content_hash"]:
             raise ApiError("no_change", "Nothing was changed.", 422)
         revision = row["current_revision"] + 1
         meta = (row["identity_revision"], row["identity_hash"], row["snapshot_id"])
-        _write_revision(conn, uid, card_id, revision, "edited", meta, content)
+        write_revision(conn, uid, card_id, revision, "edited", meta, content)
         if not repository.bump(conn, uid, card_id, body.expected_version):
             raise _not_found()
         saved = repository.get_card(conn, uid, card_id)
@@ -278,7 +281,7 @@ def regenerate(
                 "Your identity changed since you opened this. Nothing was changed. Reload.",
                 409,
             )
-        row = _locked_card(conn, uid, card_id, body.expected_version)
+        row = locked_card(conn, uid, card_id, body.expected_version)
         prev = row["content"]
         live = _live(state)
         wanted = [c["attribute_id"] for c in prev["claims"]]
@@ -299,13 +302,19 @@ def regenerate(
         digest = engine.content_hash(content)
         if digest == row["content_hash"] and state.content_hash == row["identity_hash"]:
             return RegenerateOut(status="unchanged", card=_out(row, live), dropped=dropped)
-        _write_revision(conn, uid, card_id, row["current_revision"] + 1, "regenerated", meta,
+        write_revision(conn, uid, card_id, row["current_revision"] + 1, "regenerated", meta,
                         content)  # fmt: skip
         if not repository.bump(conn, uid, card_id, body.expected_version):
             raise _not_found()
         saved = repository.get_card(conn, uid, card_id)
     assert saved is not None
-    return RegenerateOut(status="created", card=_out(saved, live), dropped=dropped)
+    replaced = not body.replace_my_text and "ai" in (
+        prev["title_source"],
+        prev["description_source"],
+        prev["art"]["source"],
+    )
+    return RegenerateOut(status="created", card=_out(saved, live), dropped=dropped,
+                         ai_text_replaced=replaced)  # fmt: skip
 
 
 # ---- deletion ------------------------------------------------------------------------------

@@ -209,6 +209,21 @@ comment on table public.ai_usage is
 create index if not exists ai_usage_user_idx on public.ai_usage (user_id, kind, created_at);
 alter table public.ai_usage enable row level security;
 
+-- Global image attempts in the last day (all users). RLS hides other users' rows, so the ceiling
+-- check reads only this count through a function that returns no row data.
+create or replace function public.ai_image_usage_last_day()
+returns integer
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select count(*)::integer from public.ai_usage
+  where kind = 'image' and outcome in ('reserved', 'succeeded')
+    and created_at > now() - interval '1 day'
+$$;
+revoke all on function public.ai_image_usage_last_day() from public, anon;
+grant execute on function public.ai_image_usage_last_day() to authenticated, service_role;
 -- ---- identity_erase(): now also deletes proposals, avatars and usage ------------------------
 create or replace function public.identity_erase()
 returns jsonb

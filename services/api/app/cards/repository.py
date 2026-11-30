@@ -11,7 +11,7 @@ from psycopg.types.json import Jsonb
 _CARD = (
     "select c.id, c.concept_key, c.lens, c.version, c.current_revision, c.visibility,"
     " c.created_at, c.updated_at, r.origin, r.identity_revision, r.identity_hash, r.snapshot_id,"
-    " r.variant, r.content, r.content_hash"
+    " r.variant, r.content, r.content_hash, r.provenance"
     " from public.cards c join public.card_revisions r"
     " on r.card_id = c.id and r.revision = c.current_revision"
 )
@@ -51,13 +51,15 @@ def insert_revision(
     variant: int,
     content: dict[str, Any],
     content_hash: str,
+    provenance: dict[str, Any] | None = None,
 ) -> None:
     conn.execute(
         "insert into public.card_revisions (user_id, card_id, revision, origin, identity_revision,"
-        " identity_hash, snapshot_id, variant, content, content_hash)"
-        " values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+        " identity_hash, snapshot_id, variant, content, content_hash, provenance)"
+        " values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
         [user_id, card_id, revision, origin, identity_revision, identity_hash, snapshot_id,
-         variant, Jsonb(content), content_hash],
+         variant, Jsonb(content), content_hash,
+         None if provenance is None else Jsonb(provenance)],
     )  # fmt: skip
 
 
@@ -77,7 +79,7 @@ def revisions(
     with conn.cursor(row_factory=dict_row) as cur:
         cur.execute(
             "select revision, origin, identity_revision, identity_hash, snapshot_id, variant,"
-            " content, content_hash, created_at from public.card_revisions"
+            " content, content_hash, provenance, created_at from public.card_revisions"
             " where user_id = %s and card_id = %s order by revision desc",
             [user_id, card_id],
         )

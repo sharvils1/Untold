@@ -11,6 +11,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from app.cards import grounding
 from app.identity.snapshot import canonical_json
 
 FORMAT = 1
@@ -30,7 +31,8 @@ PALETTES = ("ember", "moonlit", "verdigris", "violet", "bone", "tide", "rust", "
 MOTIFS = ("moon", "keyhole", "candle", "mirror", "thread", "lantern", "door", "compass")
 COMPOSITIONS = ("centered", "framed", "ledger")
 CLAIM_KINDS = ("stated", "observed", "inferred")
-SOURCES = ("engine", "user")
+SOURCES = ("engine", "user", "ai")
+LENS_SELECTION = "selection"  # the lens of a card made from claims the user chose (spec 07)
 
 CATEGORY_ART = {
     "interest": ("verdigris", "lantern"),
@@ -192,7 +194,7 @@ def _description(claims: Sequence[Mapping[str, Any]]) -> str:
     return INFERRED_PREFIX + _cut(joined, DESCRIPTION_MAX - len(INFERRED_PREFIX), at_word=True)
 
 
-def _allowed_compositions(n: int) -> list[str]:
+def allowed_compositions(n: int) -> list[str]:
     return [
         c
         for c, ok in (
@@ -206,7 +208,7 @@ def _allowed_compositions(n: int) -> list[str]:
 
 def _art(claims: Sequence[Mapping[str, Any]], key: str, variant: int) -> dict[str, str]:
     palette, motif = CATEGORY_ART[claims[0]["category"]]
-    allowed = _allowed_compositions(len(claims))
+    allowed = allowed_compositions(len(claims))
     return {
         "palette": PALETTES[(PALETTES.index(palette) + variant) % len(PALETTES)],
         "motif": MOTIFS[(MOTIFS.index(motif) + variant) % len(MOTIFS)],
@@ -223,9 +225,12 @@ def compose(
     variant: int,
     key: str,
     keep: Mapping[str, Any] | None = None,
+    keep_ai: bool = False,
 ) -> dict[str, Any]:
     """Card content from claims in the given order. Fields the user wrote (`keep`, a previous
-    content) are carried over; everything else is derived from the claims."""
+    content) are carried over; everything else is derived from the claims. Fields the model wrote
+    are carried over only with `keep_ai` (an edit that leaves the claims as they are): model text
+    is not reproducible and is never re-made from different claims."""
     claims = [dict(c) for c in claims]
     separator = TITLE_SEPARATORS[variant % len(TITLE_SEPARATORS)]
     content: dict[str, Any] = {
@@ -240,11 +245,12 @@ def compose(
         "art": _art(claims, key, variant),
     }
     if keep is not None:
+        kept = ("user", "ai") if keep_ai else ("user",)
         for field in ("title", "description"):
-            if keep.get(f"{field}_source") == "user":
+            if keep.get(f"{field}_source") in kept:
                 content[field] = keep[field]
-                content[f"{field}_source"] = "user"
-        if keep["art"].get("source") == "user":
+                content[f"{field}_source"] = keep[f"{field}_source"]
+        if keep["art"].get("source") in kept:
             content["art"] = dict(keep["art"])
     return content
 
@@ -286,6 +292,24 @@ def check_grounded(content: Mapping[str, Any]) -> None:
             raise ProposalError("ungrounded", "The description is not built from the claim values.")
 
 
+def check_ai_grounded(content: Mapping[str, Any]) -> None:
+    """Model-written text may use only function words and words of the card's own claims, and an
+    all-inferred description is marked (spec 07 requirement 10). Runs on every write."""
+    claims = content["claims"]
+    allowed = grounding.vocabulary(claims)
+    for field in ("title", "description"):
+        if content[f"{field}_source"] == "ai" and grounding.unsupported_words(
+            content[field], allowed
+        ):
+            raise ProposalError("ungrounded", f"The {field} says something the claims do not.")
+    if (
+        content["description_source"] == "ai"
+        and all(c["kind"] == "inferred" for c in claims)
+        and not content["description"].startswith(INFERRED_PREFIX.strip())
+    ):
+        raise ProposalError("ungrounded", "Inferred text must be marked as inferred.")
+
+
 def validate_content(content: Mapping[str, Any]) -> None:
     """Structure, vocabularies, lengths and grounding. Raises ProposalError."""
     if set(content) != set(CONTENT_KEYS) or content["format"] != FORMAT:
@@ -315,3 +339,4 @@ def validate_content(content: Mapping[str, Any]) -> None:
     if not isinstance(content["variant"], int) or content["variant"] < 0:
         raise ProposalError("invalid_card", "Invalid variant.")
     check_grounded(content)
+    check_ai_grounded(content)

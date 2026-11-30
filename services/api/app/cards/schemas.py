@@ -18,13 +18,14 @@ class CardOut(BaseModel):
     version: int
     revision: int
     visibility: Literal["private"]
-    origin: Literal["generated", "edited", "regenerated"]
+    origin: Literal["generated", "edited", "regenerated", "ai_proposed", "ai_edited"]
     identity_revision: int
     identity_hash: str
     snapshot_id: uuid.UUID | None
     variant: int
     content: dict[str, Any]
     content_hash: str
+    provenance: dict[str, Any] | None = None
     freshness: Freshness
     claim_states: dict[str, ClaimState]
     created_at: datetime
@@ -79,6 +80,7 @@ class RegenerateOut(BaseModel):
     status: Literal["created", "unchanged"]
     card: CardOut
     dropped: list[uuid.UUID]
+    ai_text_replaced: bool = False  # model-written text was re-made by the engine
 
 
 class RevisionSummary(BaseModel):
@@ -89,6 +91,7 @@ class RevisionSummary(BaseModel):
     snapshot_id: uuid.UUID | None
     variant: int
     content_hash: str
+    provenance: dict[str, Any] | None = None
     title: str
     created_at: datetime
 
