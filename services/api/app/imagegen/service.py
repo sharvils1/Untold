@@ -155,7 +155,7 @@ def start(
             raise ApiError(
                 "avatar_limit", "You have as many avatars as the studio can hold. Delete one.", 409
             )
-        usage_id = limits.reserve(conn, uid, "image", provider.image_model, s)
+        reservation = limits.reserve(conn, uid, "image", provider.image_model, s)
         avatar_id = repository.insert_pending(
             conn, uid, spec=spec, prompt_hash=confirmed_hash, used_photo=used_photo,
             consent_version=prompt.CONSENT_VERSION if used_photo else None,
@@ -165,13 +165,13 @@ def start(
         row = repository.get(conn, uid, avatar_id)
     assert row is not None
     log.info("avatar started id=%s mode=%s", avatar_id, spec["mode"])
-    job = {"avatar_id": avatar_id, "usage_id": usage_id, "spec": spec, "photo": photo_png}
+    job = {"avatar_id": avatar_id, "usage": reservation, "spec": spec, "photo": photo_png}
     return _out(row), job
 
 
 def run(database: Database, user: AuthUser, ai: AIContext, job: dict[str, Any]) -> None:
     """The provider call and storage. Runs after the response; never raises."""
-    uid, avatar_id, usage_id = user.user_id, job["avatar_id"], job["usage_id"]
+    uid, avatar_id, reservation = user.user_id, job["avatar_id"], job["usage"]
     provider, store, s = ai.provider, ai.store, ai.settings
     code, request_id, attempts, result, path = None, None, 0, None, ""
     try:
@@ -207,7 +207,7 @@ def run(database: Database, user: AuthUser, ai: AIContext, job: dict[str, Any]) 
                     size_bytes=len(result.data), request_id=request_id, usage=result.usage,
                     attempts=attempts,
                 )  # fmt: skip
-                limits.finish(conn, usage_id, "succeeded")
+                limits.finish(conn, reservation, "succeeded")
             else:
                 repository.mark_failed(
                     conn, uid, avatar_id, error_code=code or "internal_error",
@@ -215,7 +215,7 @@ def run(database: Database, user: AuthUser, ai: AIContext, job: dict[str, Any]) 
                 )  # fmt: skip
                 # An image that was made but not stored was still produced (and billed).
                 produced = code == "storage_failed"
-                limits.finish(conn, usage_id, "succeeded" if produced else
+                limits.finish(conn, reservation, "succeeded" if produced else
                               "failed" if code == "invalid_output" else "released")  # fmt: skip
         log.info("avatar finished id=%s outcome=%s", avatar_id, code or "succeeded")
     except Exception as e:
@@ -314,14 +314,16 @@ def delete(database: Database, user: AuthUser, ai: AIContext, avatar_id: uuid.UU
                     "storage_failed", "The picture could not be deleted. Nothing was changed.", 502
                 ) from None
         repository.delete(conn, uid, avatar_id)
+        # The object is gone and so is the row: the tombstone the delete trigger wrote can go too.
+        repository.ack_tombstones(conn, [row["storage_path"]] if row["storage_path"] else [])
     return DeleteOut(deleted=True)
 
 
-def purge_storage(user: AuthUser, ai: AIContext) -> int:
-    """Delete every stored object of the user. Called before the identity is erased: if it fails,
-    the erase stops and nothing is deleted."""
+def purge_storage(user: AuthUser, ai: AIContext) -> list[str]:
+    """Delete every stored object of the user and return their paths. Called before the identity is
+    erased: if it fails, the erase stops and nothing is deleted. Safe to repeat."""
     if ai.store is None:
-        return 0
+        return []
     try:
         return ai.store.delete_prefix(str(user.user_id))
     except StorageError:
@@ -330,3 +332,13 @@ def purge_storage(user: AuthUser, ai: AIContext) -> int:
             "Your pictures could not be deleted, so nothing was erased. Try again.",
             502,
         ) from None
+
+
+def confirm_deleted(database: Database, user: AuthUser, paths: list[str]) -> None:
+    """After an erase: clear the tombstones of objects that were just deleted. A failure here only
+    leaves tombstones for the maintenance job to clear; it never leaves an unrecorded object."""
+    try:
+        with database.session(user) as conn:
+            repository.ack_tombstones(conn, paths)
+    except Exception as e:
+        log.warning("tombstones not cleared type=%s", type(e).__name__)

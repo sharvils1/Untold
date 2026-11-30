@@ -129,3 +129,10 @@ def select_only(conn: psycopg.Connection, user_id: uuid.UUID, avatar_id: uuid.UU
 
 def delete(conn: psycopg.Connection, user_id: uuid.UUID, avatar_id: uuid.UUID) -> None:
     conn.execute("delete from public.avatars where user_id = %s and id = %s", [user_id, avatar_id])
+
+
+def ack_tombstones(conn: psycopg.Connection, paths: list[str]) -> int:
+    """Confirm that these objects are deleted, so their tombstones can go. Own paths only."""
+    if not paths:
+        return 0
+    return int(conn.execute("select public.media_tombstones_ack(%s)", [paths]).fetchone()[0])

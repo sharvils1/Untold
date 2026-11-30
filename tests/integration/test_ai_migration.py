@@ -172,30 +172,28 @@ def test_photo_use_requires_consent_record(two):
         avatar(two, A, used_photo=True, consent_version="v1", consent_at="2024-01-01T00:00:00Z")
 
 
-def test_usage_is_owner_only(two):
+def test_usage_is_read_only_and_owner_only(two):
+    two.execute("insert into public.ai_usage (user_id, kind, model) values (%s, 'image', 'm')", [A])
     with acting_as(two, "authenticated", A):
-        two.execute(
-            "insert into public.ai_usage (user_id, kind, model) values (%s, 'image', 'm')", [A]
-        )
-        with pytest.raises(errors.InsufficientPrivilege), two.transaction():
-            two.execute(
-                "insert into public.ai_usage (user_id, kind, model) values (%s, 'text', 'm')", [B]
-            )
-        with pytest.raises(errors.InsufficientPrivilege), two.transaction():
-            two.execute("delete from public.ai_usage")
+        assert count(two, "ai_usage") == 1  # own row is readable
+        for sql in (
+            "insert into public.ai_usage (user_id, kind, model) values (%s, 'image', 'm')",
+            "update public.ai_usage set outcome = 'released' where user_id = %s",
+            "delete from public.ai_usage where user_id = %s",
+        ):
+            with pytest.raises(errors.InsufficientPrivilege), two.transaction():
+                two.execute(sql, [A])
     with acting_as(two, "authenticated", B):
         assert count(two, "ai_usage") == 0
 
 
-def test_erase_removes_ai_rows_for_the_caller_only(two):
+def test_erase_removes_ai_rows_for_the_caller_only_but_keeps_usage(two):
+    two.execute("insert into public.ai_usage (user_id, kind, model) values (%s, 'text', 'm')", [A])
     with acting_as(two, "authenticated", A):
         cid = card(two, A)
         revision(two, A, cid)
         proposal(two, A)
         avatar(two, A)
-        two.execute(
-            "insert into public.ai_usage (user_id, kind, model) values (%s, 'text', 'm')", [A]
-        )
     with acting_as(two, "authenticated", B):
         proposal(two, B)
         avatar(two, B)
@@ -205,7 +203,8 @@ def test_erase_removes_ai_rows_for_the_caller_only(two):
     assert result["avatars_deleted"] == 1
     assert count(two, "card_proposals", f"user_id = '{A}'") == 0
     assert count(two, "avatars", f"user_id = '{A}'") == 0
-    assert count(two, "ai_usage", f"user_id = '{A}'") == 0
+    # Usage backs the limits, so erasing the identity must not reset it. It goes with the account.
+    assert count(two, "ai_usage", f"user_id = '{A}'") == 1
     assert count(two, "card_proposals", f"user_id = '{B}'") == 1
     assert count(two, "avatars", f"user_id = '{B}'") == 1
 

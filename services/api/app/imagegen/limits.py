@@ -1,20 +1,22 @@
 """Usage reservation and rate limits (spec 07 requirement 25).
 
-A call is reserved (and committed) before the provider is called, under a per-user advisory lock, so
-concurrent requests cannot exceed a limit and a crash still leaves the attempt counted. Windows are
-rolling and measured by the database clock. Rows hold no content.
+The authoritative counters live in the database and users cannot write them: `ai_usage` is read-only
+for the `authenticated` role, and reservations are made and finished only through the SECURITY
+DEFINER functions `ai_usage_reserve` and `ai_usage_finish` (migration 0011). Limits come from
+`public.ai_limits`; this process may only ask for stricter ones. A reservation is committed before
+the provider is called, so concurrent requests cannot exceed a limit and a crash still leaves the
+attempt counted. Windows are rolling and measured by the database clock. Rows hold no content.
 """
 
 import math
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import psycopg
 
 from app.config import AISettings
 from app.errors import ApiError
 
-COUNTED = ("reserved", "succeeded")  # outcomes that use up the hour and day quota
 WINDOWS = (("minute", "1 minute"), ("hour", "1 hour"), ("day", "1 day"))
 
 
@@ -27,6 +29,30 @@ class Quota:
     @property
     def left(self) -> int | None:
         return None if self.limit is None else max(self.limit - self.used, 0)
+
+
+@dataclass(frozen=True)
+class Reservation:
+    """A reserved attempt. `token` is the secret needed to finish it; it never leaves the server."""
+
+    id: int
+    token: str = field(repr=False)
+
+
+def _lowest(a: int | None, b: int | None) -> int | None:
+    values = [v for v in (a, b) if v is not None]
+    return min(values) if values else None
+
+
+def effective_limits(conn: psycopg.Connection, kind: str, s: AISettings) -> dict[str, int | None]:
+    """The limits the database will enforce: the stricter of the table and this process."""
+    row = conn.execute(
+        "select per_minute, per_hour, per_day, ceiling from public.ai_limits where kind = %s",
+        [kind],
+    ).fetchone()
+    table = dict(zip(("minute", "hour", "day", "ceiling"), row or (None,) * 4, strict=True))
+    wanted = limits_for(kind, s)
+    return {name: _lowest(table[name], wanted[name]) for name in ("minute", "hour", "day")}
 
 
 def limits_for(kind: str, s: AISettings) -> dict[str, int | None]:
@@ -59,42 +85,49 @@ def snapshot(
         f"select {', '.join(parts)} from public.ai_usage where user_id = %s and kind = %s",
         [uid, kind],
     ).fetchone()
-    configured = limits_for(kind, s)
+    configured = effective_limits(conn, kind, s)
     return {
         name: Quota(configured[name], int(row[2 * i]), max(math.ceil(float(row[2 * i + 1])), 0))
         for i, (name, _) in enumerate(WINDOWS)
     }
 
 
-def reserve(conn: psycopg.Connection, uid: uuid.UUID, kind: str, model: str, s: AISettings) -> int:
-    """Check the limits and record the attempt. Raises ApiError 429 or 503 (image ceiling)."""
-    lock(conn, uid)
-    for name, quota in snapshot(conn, uid, kind, s).items():
-        if quota.limit is not None and quota.used >= quota.limit:
-            wait = max(quota.retry_after, 1)
-            raise ApiError(
-                "rate_limited",
-                f"You have used the {name} allowance for this. Try again in about {wait} seconds.",
-                429,
-                {"window": name, "retry_after": wait},
-                {"Retry-After": str(wait)},
-            )
-    if kind == "image":
-        used = conn.execute("select public.ai_image_usage_last_day()").fetchone()[0]
-        if used >= s.ai_daily_image_ceiling:
-            raise ApiError(
-                "capacity_reached",
-                "The mirror has made all the pictures it can for today. Try again tomorrow.",
-                503,
-            )
-    return conn.execute(
-        "insert into public.ai_usage (user_id, kind, model) values (%s, %s, %s) returning id",
-        [uid, kind, model],
-    ).fetchone()[0]
+def reserve(
+    conn: psycopg.Connection, uid: uuid.UUID, kind: str, model: str, s: AISettings
+) -> Reservation:
+    """Check the limits and record the attempt, inside the database. Raises ApiError 429 or 503."""
+    wanted = limits_for(kind, s)
+    result = conn.execute(
+        "select public.ai_usage_reserve(%s, %s, %s, %s, %s, %s)",
+        [kind, model, wanted["minute"], wanted["hour"], wanted["day"],
+         s.ai_daily_image_ceiling if kind == "image" else None],
+    ).fetchone()[0]  # fmt: skip
+    if result["ok"]:
+        return Reservation(int(result["id"]), str(result["token"]))
+    if result["reason"] == "capacity_reached":
+        raise ApiError(
+            "capacity_reached",
+            "The mirror has made all the pictures it can for today. Try again tomorrow.",
+            503,
+        )
+    wait = max(int(result["retry_after"]), 1)
+    raise ApiError(
+        "rate_limited",
+        f"You have used the {result['window']} allowance for this. "
+        f"Try again in about {wait} seconds.",
+        429,
+        {"window": result["window"], "retry_after": wait},
+        {"Retry-After": str(wait)},
+    )
 
 
-def finish(conn: psycopg.Connection, usage_id: int, outcome: str) -> None:
+def finish(conn: psycopg.Connection, reservation: Reservation, outcome: str) -> bool:
     """Close an attempt: 'succeeded', 'failed' (counts in the minute window only) or 'released'
-    (the provider produced nothing; it counts nowhere)."""
+    (the provider produced nothing; it counts nowhere). Needs the reservation's secret token."""
     assert outcome in ("succeeded", "failed", "released")
-    conn.execute("update public.ai_usage set outcome = %s where id = %s", [outcome, usage_id])
+    return bool(
+        conn.execute(
+            "select public.ai_usage_finish(%s, %s, %s)",
+            [reservation.id, reservation.token, outcome],
+        ).fetchone()[0]
+    )

@@ -160,7 +160,7 @@ class FakeStore:
         gone = [p for p in self.objects if p.startswith(prefix.rstrip("/") + "/")]
         for p in gone:
             del self.objects[p]
-        return len(gone)
+        return gone
 
 
 def install(app, provider=None, store=None, **settings_over) -> AIContext:

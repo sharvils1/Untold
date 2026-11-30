@@ -27,8 +27,8 @@ class ImageStore(Protocol):
     def delete(self, path: str) -> None:
         """Delete the object. A missing object is not an error."""
 
-    def delete_prefix(self, prefix: str) -> int:
-        """Delete every object under the prefix; return how many."""
+    def delete_prefix(self, prefix: str) -> list[str]:
+        """Delete every object under the prefix; return the full paths that were deleted."""
 
 
 class SupabaseImageStore:
@@ -70,7 +70,7 @@ class SupabaseImageStore:
         if not r.is_success and r.status_code != 404:
             raise StorageError(f"delete {r.status_code}")
 
-    def delete_prefix(self, prefix: str) -> int:
+    def delete_prefix(self, prefix: str) -> list[str]:
         listing = self._call(
             "POST",
             f"/object/list/{BUCKET}",
@@ -83,9 +83,9 @@ class SupabaseImageStore:
         except (ValueError, AttributeError, TypeError):
             raise StorageError("list body") from None
         if not names:
-            return 0
+            return []
         paths = [f"{prefix.rstrip('/')}/{n}" for n in names]
         r = self._call("DELETE", f"/object/{BUCKET}", json={"prefixes": paths})
         if not r.is_success:
             raise StorageError(f"delete {r.status_code}")
-        return len(paths)
+        return paths

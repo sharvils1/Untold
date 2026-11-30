@@ -110,7 +110,7 @@ def create(database: Database, user: AuthUser, ai: AIContext, body: CreateIn) ->
                 "What would be sent is not what you confirmed. Nothing was sent. Look again.",
                 409,
             )
-        usage_id = limits.reserve(conn, uid, "text", provider.text_model, ai.settings)
+        reservation = limits.reserve(conn, uid, "text", provider.text_model, ai.settings)
     # 2. Call the provider with no connection held.
     aliases = [p["alias"] for p in payload["claims"]]
     try:
@@ -119,7 +119,7 @@ def create(database: Database, user: AuthUser, ai: AIContext, body: CreateIn) ->
         )
     except ProviderError as e:
         with database.session(user) as conn:
-            limits.finish(conn, usage_id, "released" if e.code != "invalid_output" else "failed")
+            limits.finish(conn, reservation, "released" if e.code != "invalid_output" else "failed")
         log.warning("proposal failed code=%s attempts=%d", e.code, e.attempts)
         raise ApiError(e.code, e.message, e.status) from None
     # 3. Validate everything the model said; keep only what is grounded.
@@ -127,7 +127,7 @@ def create(database: Database, user: AuthUser, ai: AIContext, body: CreateIn) ->
     attribute_ids = [uuid.UUID(c["attribute_id"]) for c in claims]
     kept, rejected = proposals.validate_all(result.data, claims, key)
     with database.session(user) as conn:
-        limits.finish(conn, usage_id, "succeeded")
+        limits.finish(conn, reservation, "succeeded")
         ids = [
             ai_repository.insert(
                 conn, uid, concept_key=key, attribute_ids=attribute_ids,

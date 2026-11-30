@@ -104,6 +104,7 @@ def public_preview(user: CurrentUser, database: Db):
 def erase(
     body: EraseIn, user: CurrentUser, database: Db, ai: Annotated[AIContext, Depends(get_ai)]
 ):
-    if body.confirm:  # stored pictures go first; if that fails nothing is erased
-        imagegen.purge_storage(user, ai)
-    return service.erase(database, user, body.confirm)
+    paths = imagegen.purge_storage(user, ai) if body.confirm else []  # objects first; may stop here
+    result = service.erase(database, user, body.confirm)
+    imagegen.confirm_deleted(database, user, paths)
+    return result
