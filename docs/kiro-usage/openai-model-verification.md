@@ -15,6 +15,7 @@ Sources: developers.openai.com/api/docs/guides/image-generation and .../guides/s
 | Access | Organization verification may be required before GPT Image models work. |
 | Structured text | POST /v1/responses, 	ext.format = {type:"json_schema", name, strict:true, schema}. |
 ## Still required before any live claim
+(Exact steps with commands: `docs/development/ai-operations.md`, section "Live verification".)
 1. Set OPENAI_API_KEY, OPENAI_TEXT_MODEL, OPENAI_IMAGE_MODEL in the git-ignored .env.
 2. Run uv run pytest -m live from services/api (it lists GET /v1/models, makes one structured text call and one low-quality image call, and prints no key).
 3. Record the date, model ids that were visible, the chosen models and the outcome in the table below. Never record the key.

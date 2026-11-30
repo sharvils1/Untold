@@ -56,7 +56,7 @@ def test_delete_prefix_lists_then_deletes_in_one_call():
             return httpx.Response(200, json=[{"name": "a.png"}, {"name": "b.png"}])
         return httpx.Response(200, json=[])
 
-    assert store(handler).delete_prefix("u1") == 2
+    assert store(handler).delete_prefix("u1") == ["u1/a.png", "u1/b.png"]
     assert calls[0][2]["prefix"] == "u1/"
     assert calls[1][0] == "DELETE" and calls[1][2] == {"prefixes": ["u1/a.png", "u1/b.png"]}
 
@@ -68,7 +68,7 @@ def test_delete_prefix_with_nothing_makes_no_delete_call():
         calls.append(request.method)
         return httpx.Response(200, json=[])
 
-    assert store(handler).delete_prefix("u1") == 0 and calls == ["POST"]
+    assert store(handler).delete_prefix("u1") == [] and calls == ["POST"]
 
 
 @pytest.mark.parametrize("status", [400, 401, 403, 500])

@@ -59,3 +59,11 @@ This is deliberately strict. It cannot prove meaning is preserved (a reordered s
 - Images are served by the API, not by signed URL. Reason: no public URL ever exists; ownership is checked on every read.
 - Generation is asynchronous so that progress, reloads and the in-flight limit are real. It runs in-process; a crash leaves a `pending` row that expires.
 - Costs are recorded as tokens and size/quality; the code does not hard-code prices.
+
+## Hardening (migration 0011)
+- `ai_limits(kind, per_minute, per_hour, per_day, ceiling)`: authoritative, writable by the service role only, readable by users. Seeded with image 3 a minute, 5 an hour, 20 a day, ceiling 200; text 3 a minute, 20 an hour.
+- `ai_usage`: users have column-limited SELECT only. `ai_usage_reserve(kind, model, per_minute, per_hour, per_day, ceiling)` returns `{ok, id, token}` or `{ok: false, reason, window, retry_after}`, under a per-user advisory lock, with the lower of table and caller for every limit. `ai_usage_finish(id, token, outcome)` works once, with the token, for the owner.
+- `media_tombstones` (service role only, no foreign key so it outlives the account), an `after delete` trigger on `avatars`, and the functions `media_tombstones_ack`, `_pending` and `_failed`. `_pending` and `_failed` accept only the maintenance identity (the nil user id, which Auth never issues). Users may ack only their own paths.
+- `identity_erase()` keeps `ai_usage`.
+- `app/imagegen/maintenance.py` is the cleanup job. The API acks after its own successful object deletes.
+- Environment limits (`AI_PER_MINUTE` and so on) can only make limits stricter than the table.

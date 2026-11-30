@@ -8,7 +8,7 @@ tombstone left behind, and is safe to run again and again.
     cd services/api && uv run python -m app.imagegen.maintenance
 
 Run it on a schedule (for example every 10 minutes) and alert on a non-zero exit code. It needs the
-same environment as the API (DATABASE_URL, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY). It prints
+same environment as the API (the database URL and the Supabase storage settings). It prints
 counts only, never object names.
 """
 

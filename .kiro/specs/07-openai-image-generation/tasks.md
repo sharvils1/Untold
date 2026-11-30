@@ -7,8 +7,13 @@
 - [x] 7.6 Avatar prompt, photo handling, storage adapter, limits, service and routes. Tests: unit, integration (limits, concurrency, lifecycle, consent, photo not stored, erase).
 - [x] 7.7 Web client, copy, Ask the mirror, avatar studio. Tests: component and page tests for every state.
 - [x] 7.8 Full regression, evidence document. Not done: visual and keyboard check in a real browser at 360 and 1280 px (see phase-7-evidence.md).
+- [x] 7.9 Hardening: migration `0011` (server-controlled usage and limits, tombstones), maintenance job, erase keeps usage. Tests: `test_ai_protection.py` (direct access attempts, concurrency, lifecycle, account deletion).
+- [x] 7.10 Credential and configuration failure tests through the real adapter on a fake transport; a misconfigured environment no longer crashes the API. Tests: `test_ai_readiness.py`.
+- [x] 7.11 Real-browser QA at 360, 768 and 1280 px (Edge, signed in, fake provider). Tests: `tests/e2e/ai-studio.spec.ts`; focus rings fixed.
+- [x] 7.12 Spec 08 reconciled with spec 07 (one avatar pipeline).
 ## Open (not part of this spec)
+- **Blocker: the user-facing account-deletion flow (spec 11).** Until it exists nothing calls the Supabase Auth admin delete and no `DELETE /api/me` exists. The database side and the media tombstones are ready and tested.
 - A live smoke test (`pytest -m live`) against real OpenAI: needs `OPENAI_API_KEY`.
 - Real Supabase Storage verification of `SupabaseImageStore` and migration 0010.
-- Removing storage objects on account deletion (needs the account deletion flow).
+- Scheduling `python -m app.imagegen.maintenance` in the real deployment.
 - Public avatars and shared cards: specs 09 and 11.

@@ -32,11 +32,12 @@ The documentation names `gpt-image-2.5-sunburst`, `gpt-image-2.5-flare` and a 2.
 - The documentation lists image output at 30 US dollars per million tokens for the 2.5 and 2.6 models. Tokens per image depend on size and quality and were not measured. The code stores the provider's `usage` tokens on each avatar and proposal so the real cost can be computed. Upper bound per day is ceiling times the measured cost of one image at the configured size and quality (default `1024x1024`, `low`).
 - Failed provider calls that produce nothing are released and do not count against the hour or day allowance.
 
-## Limitations
+## Limitations (updated after hardening; see phase-7-verification.md)
 - Generation runs in-process after the response. A server stop leaves a `pending` row that is reported failed after 5 minutes.
-- Usage rows are enforced by the API. A user holding a valid token could change their own usage rows directly in the database (RLS is owner-only), so these limits are not a defence against the account owner bypassing the API.
+- ~~Usage rows could be edited by their owner.~~ Fixed by migration 0011: `ai_usage` is read-only for users and limits are enforced by database functions (see phase-7-verification.md).
 - Grounding is word-level. It stops new facts, names, numbers, negations and intensifiers. It cannot prove that a reordered sentence keeps its meaning, so the user reviews every proposal.
 - Photo avatars cannot be remade without choosing the photo again (photos are not kept).
-- Objects under a user's prefix are not removed on account deletion; only on identity erase (needs the account-deletion flow).
-- The visual and keyboard check at 360 and 1280 px (task 7.8) was not run in a real browser. Component tests assert roles, names and keyboard-reachable controls only.
+- **Account deletion has no user-facing flow (spec 11), which is an explicit blocker.** The database side and the media tombstones exist and are tested; nothing calls the Supabase Auth admin delete.
+- The scheduled run of `python -m app.imagegen.maintenance` is an operator task and is not set up anywhere.
+- Real-browser QA ran against the fake provider and fake image store, not a real model.
 - The older spec wording "prompt from selected confirmed attributes" was replaced: avatar prompts use closed choices only.
