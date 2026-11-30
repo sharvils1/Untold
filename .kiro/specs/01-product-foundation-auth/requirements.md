@@ -1,0 +1,20 @@
+# 01 Product foundation and authentication (P0)
+
+## Goal
+A running web + API skeleton where a user can sign up, sign in, sign out, and reach an authenticated area. Everything else builds on this.
+
+## Requirements
+1. WHEN a visitor opens `/` THEN the system SHALL show the Haunted Mirror landing with a working "Enter the mirror" action leading to sign-in.
+2. WHEN a visitor signs up with email and password (or magic link) via Supabase Auth THEN the system SHALL create an account and a `profiles` row with `user_id`, `handle` (null until chosen), `created_at`.
+3. WHEN a request reaches a protected API route without a valid Supabase JWT THEN the API SHALL return 401 `{code:"unauthenticated"}`.
+4. WHEN a valid JWT is supplied THEN the API SHALL derive `user_id` from the token only and ignore any client-supplied user id.
+5. WHEN a signed-in user requests `GET /api/me` THEN the system SHALL return their own profile.
+6. WHEN the user signs out THEN the web app SHALL clear the session and redirect to `/`.
+7. The system SHALL expose `GET /api/health` returning 200 without auth and without any secret values.
+8. The system SHALL load configuration from env and fail fast at startup naming any missing variable (not its value).
+
+## Acceptance criteria
+- Sign up, sign in, sign out work against a real Supabase project (or local Supabase), demonstrated manually and by an E2E test.
+- Protected route with no/expired/forged token returns 401.
+- `/api/health` and startup failure message contain no secret values.
+- No UI control exists for a feature that is not built (no social or settings links yet).

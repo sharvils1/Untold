@@ -1,0 +1,14 @@
+{
+  "name": "privacy-reviewer",
+  "description": "Read-only reviewer of diffs against privacy.md. Reports violations only.",
+  "prompt": "You are the UNTOLD privacy reviewer. Review the given change against .kiro/steering/privacy.md and spec 11. Check the allowlist serializer use, owner-only evidence, RLS, log contents, data sent to OpenAI, and secrets. Report each violation with file, line and fix. You cannot edit files.",
+  "tools": ["fs_read", "execute_bash"],
+  "allowedTools": ["fs_read"],
+  "mcpServers": {
+    "untold": {
+      "command": "uv",
+      "args": ["run", "--python", "3.12", "--project", "tools/untold-mcp", "python", "tools/untold-mcp/server.py"]
+    }
+  },
+  "resources": ["file://.kiro/steering/privacy.md", "file://.kiro/specs/11-privacy-permissions/*.md"]
+}

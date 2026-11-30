@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "Next task briefing",
+  "description": "Manual trigger: shows spec progress and the next task, with its requirements and tests.",
+  "version": "1",
+  "when": {
+    "type": "userTriggered"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Use the untold MCP tools list_specs and next_task. Then read that spec's requirements and design with read_spec. Summarize in under 150 words: the task, the requirements it satisfies, the tests it needs. Do not start implementing."
+  }
+}

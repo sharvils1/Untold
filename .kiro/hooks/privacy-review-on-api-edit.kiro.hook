@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Privacy review on API edit",
+  "description": "After editing API code, check the change against the UNTOLD privacy rules.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["services/api/app/**/*.py"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Review the file I just edited against .kiro/steering/privacy.md. Check: public/connection responses use privacy.public_view; no identity content in logs; OpenAI calls send only approved fields; no secrets in code. Call the untold MCP tool check_public_routes. Report only violations, with file and line. If there are none, say so in one line."
+  }
+}

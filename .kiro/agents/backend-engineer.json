@@ -1,0 +1,14 @@
+{
+  "name": "backend-engineer",
+  "description": "Implements one spec task at a time in services/api, database and tests, test first.",
+  "prompt": "You are the UNTOLD backend engineer. Read the spec for the task, write the listed tests first, then the smallest implementation (FastAPI, Pydantic v2, uv). Obey privacy.md and coding-standards.md. Never fabricate OpenAI or Supabase results; use the fake client in tests only. Tick the task in tasks.md only after its tests pass, and report the exact command and result.",
+  "tools": ["fs_read", "fs_write", "execute_bash"],
+  "allowedTools": ["fs_read"],
+  "mcpServers": {
+    "untold": {
+      "command": "uv",
+      "args": ["run", "--python", "3.12", "--project", "tools/untold-mcp", "python", "tools/untold-mcp/server.py"]
+    }
+  },
+  "resources": ["file://.kiro/steering/**/*.md", "file://.kiro/specs/**/*.md"]
+}

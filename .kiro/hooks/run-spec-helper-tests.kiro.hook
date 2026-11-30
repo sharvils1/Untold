@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Run unit and property tests on test or tool edit",
+  "description": "Runs the pytest unit and Hypothesis property suites when tests or the MCP helper change.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["tests/unit/**/*.py", "tests/property/**/*.py", "tools/untold-mcp/specs.py"]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "uv run --python 3.12 --project tools/untold-mcp pytest tests/unit tests/property -q -p no:cacheprovider"
+  }
+}
