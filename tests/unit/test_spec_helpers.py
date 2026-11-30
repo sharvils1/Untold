@@ -15,8 +15,18 @@ def test_all_twelve_specs_have_three_documents():
 
 
 def test_next_task_is_first_unchecked():
+    expected = None
+    for d in specs.spec_dirs(ROOT):
+        pending = [
+            x
+            for x in specs.parse_tasks((d / "tasks.md").read_text(encoding="utf-8"))
+            if not x["done"]
+        ]
+        if pending:
+            expected = (d.name, pending[0]["id"])
+            break
     t = specs.next_task(ROOT)
-    assert t is not None and t["spec"].startswith("01-") and t["id"] == "1.1"
+    assert (t["spec"], t["id"]) == expected
 
 
 def test_public_route_check_flags_repository_import(tmp_path):
