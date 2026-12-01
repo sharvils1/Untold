@@ -20,6 +20,15 @@ describe("guardPublicPage", () => {
     expect(url).toBe("https://api.test/api/public/profiles/ghost");
     expect(init.headers).toBeUndefined(); // no credentials
   });
+  it("gives a malformed handle (hyphen, dot) a real 404 too, not a soft 200", async () => {
+    const spy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(new Response("{}", { status: 404 }));
+    for (const path of ["/u/no-such-handle", "/u/a.b", "/u/%E2%9C%93"]) {
+      expect((await guardPublicPage(req(path)))?.status).toBe(404);
+    }
+    expect(spy).toHaveBeenCalledTimes(3);
+  });
   it("lets a published profile and an unreachable API through to the page", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(new Response("{}", { status: 200 }));
     expect(await guardPublicPage(req("/u/ghost"))).toBeNull();

@@ -53,3 +53,4 @@ select = ["E", "F", "I", "UP", "B"]
 "../../tests/integration/test_account_deletion.py" = ["F811"]  # fixtures imported by name
 "../../tools/demo/seed.py" = ["E501"]  # demo prose lines
 "../../tools/demo/sample_reply.py" = ["E501"]  # demo prose lines
+"../../tools/demo/smoke.py" = ["E501"]  # long check lines

@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { readPublicConfig } from "@/lib/config";
 
-const PUBLIC_PAGE = /^\/u\/[A-Za-z0-9_]{1,64}\/?$/;
+const PUBLIC_PAGE = /^\/u\/[^/]{1,128}\/?$/;
 
 /**
  * Gives an unpublished, unknown or invalid handle a real HTTP 404.

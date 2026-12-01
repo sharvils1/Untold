@@ -54,3 +54,10 @@ def test_docs_disabled_in_production():
     assert c.get("/api/openapi.json").status_code == 404
     assert c.get("/api/docs").status_code == 404
     assert c.get("/api/health").status_code == 200
+
+
+def test_ready_reports_503_without_a_database(client):
+    r = client.get("/api/ready")
+    assert r.status_code == 503
+    assert set(r.json()) <= {"code", "message"}
+    assert SECRET_MARKER not in r.text

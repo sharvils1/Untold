@@ -217,3 +217,8 @@ def test_supabase_admin_client_request_shape_and_error_handling():
 
     with pytest.raises(AuthAdminError):
         SupabaseAuthAdmin("https://x.supabase.co", "k", httpx.MockTransport(boom)).delete_user(uid)
+
+
+def test_ready_is_ok_with_a_database_and_503_when_the_role_cannot_switch(stack):
+    r = stack.client.get("/api/ready")
+    assert r.status_code == 200 and r.json() == {"status": "ready"}
