@@ -25,7 +25,8 @@ Every deleted avatar row leaves a tombstone until its storage object is confirme
 It prints `deleted=N failed=N remaining=N` (counts only) and exits 1 while anything remains. Alert on exit code 1. Safe to repeat.
 
 ## Account deletion
-There is no account-deletion flow yet (spec 11). When an account is deleted in Supabase Auth, foreign keys delete its rows and the maintenance job removes its stored pictures. Until the flow exists, treat deleting an account by hand as: delete the user in Auth, then run the maintenance job and check `remaining=0`.
+
+Users delete their account at `/app/account` (`POST /api/account/delete`, typed confirmation). The API deletes the user's stored pictures first, then erases the identity, then deletes the Supabase Auth user with the service role key (`app/account/admin.py`, the only caller of the Auth admin API). Foreign keys remove every remaining row. If storage was unreachable for an object, its tombstone stays until the maintenance job confirms the object is gone. Every step is safe to repeat. Identity erase (`/api/identity/erase`) is a different, smaller action: it keeps the account.
 
 ## Live verification (needs a real key; not done yet)
 1. In the git-ignored `.env` set `OPENAI_API_KEY`, `OPENAI_TEXT_MODEL`, `OPENAI_IMAGE_MODEL`. Use model names visible to your key.
