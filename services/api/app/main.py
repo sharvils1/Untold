@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.account.routes import router as account_router
 from app.cards.ai_routes import router as cards_ai_router
 from app.cards.routes import router as cards_router
 from app.config import Settings, get_settings
@@ -56,6 +57,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(cards_ai_router)  # before cards_router: static paths first
     app.include_router(cards_router)
     app.include_router(social_router)
+    app.include_router(account_router)
     log.info(
         "Configuration loaded (app_env=%s, log_level=%s)", settings.app_env, settings.log_level
     )

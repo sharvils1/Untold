@@ -50,3 +50,4 @@ select = ["E", "F", "I", "UP", "B"]
 "../../tests/integration/test_ai_readiness.py" = ["F811"]  # fixtures imported by name
 "../../tests/integration/test_public_profiles.py" = ["F811"]  # fixtures imported by name
 "../../tests/integration/test_social.py" = ["F811", "E501"]  # fixtures imported by name
+"../../tests/integration/test_account_deletion.py" = ["F811"]  # fixtures imported by name
