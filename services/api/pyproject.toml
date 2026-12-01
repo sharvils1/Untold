@@ -51,3 +51,5 @@ select = ["E", "F", "I", "UP", "B"]
 "../../tests/integration/test_public_profiles.py" = ["F811"]  # fixtures imported by name
 "../../tests/integration/test_social.py" = ["F811", "E501"]  # fixtures imported by name
 "../../tests/integration/test_account_deletion.py" = ["F811"]  # fixtures imported by name
+"../../tools/demo/seed.py" = ["E501"]  # demo prose lines
+"../../tools/demo/sample_reply.py" = ["E501"]  # demo prose lines

@@ -100,8 +100,9 @@ def main() -> None:
         provider.text_reply = text_reply
         provider.image_reply = image_reply
         install(app, provider, store)
-        from app.account.admin import SupabaseAuthAdmin
         from fake_supabase_auth import SERVICE_KEY
+
+        from app.account.admin import SupabaseAuthAdmin
 
         app.state.auth_admin = SupabaseAuthAdmin(auth_url, SERVICE_KEY)  # the real client
         control = APIRouter(prefix="/_t")
@@ -147,6 +148,16 @@ def main() -> None:
             else:
                 sys.exit(f"{url} did not come up")
         print("READY", flush=True)
+        if os.environ.get("UNTOLD_DEMO_SEED"):
+            import subprocess
+
+            seed = ROOT / "tools" / "demo" / "seed.py"
+            subprocess.run(
+                [sys.executable, str(seed), "--local", "--avatar", "--auth-url", auth_url,
+                 "--api-url", f"http://127.0.0.1:{API_PORT}"],
+                check=False,
+            )  # fmt: skip
+            print("DEMO READY", flush=True)
         while True:
             time.sleep(3600)
     finally:
