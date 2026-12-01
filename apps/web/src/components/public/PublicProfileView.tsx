@@ -1,9 +1,11 @@
 import { Container, Eyebrow, Heading, Section, Stack, Text } from "@untold/ui";
 import Link from "next/link";
 import { CardView } from "@/components/studio/CardView";
+import { DemoBadge } from "@/components/DemoBadge";
 import { publicCopy } from "@/copy/public";
 import type { PublicProfileBody } from "@/lib/api/types";
 import { toRenderable } from "@/lib/public/card";
+import { demoCopy, isDemoPerson, readDemoFlags, type DemoFlags } from "@/lib/demo";
 
 const CATEGORY: Record<string, string> = {
   interest: "Interests",
@@ -28,12 +30,16 @@ export function PublicProfileView({
   profile,
   avatarSrc,
   preview = false,
+  demo = readDemoFlags(),
 }: {
   profile: PublicProfileBody;
   avatarSrc?: string;
   /** Rendered inside the owner's publish flow: no avatar request, no sign-up call to action. */
   preview?: boolean;
+  /** Demo labels; read from the environment unless a test passes them. */
+  demo?: DemoFlags;
 }) {
+  const demoPerson = isDemoPerson(profile.handle ?? "", demo);
   const name = profile.display_name ?? `@${profile.handle}`;
   const groups = ORDER.map((key) => ({
     key,
@@ -73,6 +79,11 @@ export function PublicProfileView({
                 )}
               </div>
             </div>
+            {showAvatar && demo.placeholderAvatars ? (
+              <Text tone="muted" size="small">
+                {demoCopy.placeholderAvatar}
+              </Text>
+            ) : null}
             <Stack gap="sm" className="items-center">
               <Eyebrow>{publicCopy.eyebrow}</Eyebrow>
               <Heading as={preview ? "h3" : "h1"} size="title" id="profile-name">
@@ -92,6 +103,14 @@ export function PublicProfileView({
                 <Text tone="muted" size="small">
                   {publicCopy.since(started)}
                 </Text>
+              ) : null}
+              {demoPerson ? (
+                <div role="note" className="grid max-w-xl justify-items-center gap-2">
+                  <DemoBadge />
+                  <Text tone="muted" size="small">
+                    {demoCopy.profileNote}
+                  </Text>
+                </div>
               ) : null}
             </Stack>
             {profile.interests.length > 0 ? (

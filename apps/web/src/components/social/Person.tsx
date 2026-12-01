@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { DemoBadge } from "@/components/DemoBadge";
 import type { SocialPerson } from "@/lib/api/types";
+import { isDemoPerson } from "@/lib/demo";
 
 /** A person as the public sees them: avatar or monogram, name, handle, link to their page. */
 export function Person({ person, size = "md" }: { person: SocialPerson; size?: "md" | "lg" }) {
@@ -39,6 +41,7 @@ export function Person({ person, size = "md" }: { person: SocialPerson; size?: "
         {person.display_name ? (
           <p className="truncate text-sm text-muted">@{person.handle}</p>
         ) : null}
+        {isDemoPerson(person.handle) ? <DemoBadge /> : null}
       </div>
     </div>
   );

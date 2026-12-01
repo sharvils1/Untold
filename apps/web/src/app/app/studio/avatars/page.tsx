@@ -5,6 +5,7 @@ import { failureView } from "@/components/ApiFailure";
 import { AvatarStudio } from "@/components/studio/AvatarStudio";
 import { aiCopy } from "@/copy/ai";
 import { api } from "@/lib/api/client";
+import { demoCopy, readDemoFlags } from "@/lib/demo";
 import type { AiStatus } from "@/lib/api/types";
 import {
   deleteAvatarAction,
@@ -54,6 +55,11 @@ export default async function AvatarsPage() {
               {copy.lead}
             </Text>
           </Stack>
+          {readDemoFlags().placeholderAvatars ? (
+            <p role="note" className="max-w-2xl text-sm text-muted">
+              {demoCopy.placeholderStudio}
+            </p>
+          ) : null}
           <AvatarStudio
             initial={list}
             available={status?.image.available ?? false}

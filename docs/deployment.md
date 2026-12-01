@@ -82,6 +82,8 @@ Build-time and runtime environment (public values only):
 | `NEXT_PUBLIC_SUPABASE_URL` | project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon key |
 | `NEXT_PUBLIC_API_BASE_URL` | the API's base URL as seen from the web server, e.g. `https://api.example.com` |
+| `NEXT_PUBLIC_DEMO_SEEDED` | optional. `1` only if you ran the demo seed: labels the three fictional people as demo profiles |
+| `NEXT_PUBLIC_PLACEHOLDER_AVATARS` | optional. Leave unset on a real deployment (only for the fake-provider local stack) |
 
 ```
 pnpm install --frozen-lockfile

@@ -15,6 +15,17 @@ Judges do not need any AI account. UNTOLD never connects to ChatGPT, Claude or G
 
 Never present seeded or synthetic content as AI output.
 
+## How demo content is labelled in the product
+
+Labels are off by default, so a real user is never marked. They are build-time public flags (rebuild the web app after changing them):
+
+| Flag | Set it when | Effect |
+|---|---|---|
+| `NEXT_PUBLIC_DEMO_SEEDED=1` | the demo seed was run on this deployment | A small "Demo profile" badge next to Mira, Oren and Juniper in Discover, People and Circles, and a note on their public pages saying the person is fictional |
+| `NEXT_PUBLIC_PLACEHOLDER_AVATARS=1` | the API uses the fake test provider (the local stack only) | A line under every avatar on public pages saying it is a placeholder, not AI-generated, and the same notice in the avatar Studio |
+
+On a hosted deployment with a real OpenAI key, set only `NEXT_PUBLIC_DEMO_SEEDED=1`. The handles that get the label are fixed in `apps/web/src/lib/demo.ts` and a test keeps that list equal to the seed. Synthetic pasted replies are marked in their own evidence text ("Synthetic demo evidence. Not from a real AI conversation."), which is shown on the review screen. Nothing marks a synthetic reply once its statements are added to someone's identity, so say so when you demo it.
+
 ## Demo accounts
 
 | Person | Email | Public page | Notes |
@@ -39,6 +50,8 @@ uv run python ../../tests/e2e/stack.py # wait for "DEMO READY"
 $env:NEXT_PUBLIC_SUPABASE_URL = "http://127.0.0.1:54421"
 $env:NEXT_PUBLIC_SUPABASE_ANON_KEY = "local-test-anon-key"
 $env:NEXT_PUBLIC_API_BASE_URL = "http://127.0.0.1:8010"
+$env:NEXT_PUBLIC_DEMO_SEEDED = "1"             # labels the three fictional people
+$env:NEXT_PUBLIC_PLACEHOLDER_AVATARS = "1"     # labels avatars as test placeholders
 pnpm --filter web build
 pnpm --filter web exec next start -p 3010 -H 127.0.0.1
 ```
