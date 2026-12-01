@@ -11,6 +11,13 @@ Plain SQL migrations in `migrations/`, applied in filename order. Each migration
 | `0008_canonical_identity.sql` | Canonical identity (spec 05): `identity_profiles` (revision counter and lock), `identity_attributes` (user-confirmed statements, private by default, status follows text), `identity_attribute_sources` (pointers to discoveries, cleared when a discovery is deleted), immutable `identity_revisions`, `identity_attribute_history` and `identity_snapshots`, `identity_erase()`. Adds unique `(id, user_id)` to `reconciliation_decisions`. Requires PostgreSQL 15+ (`ON DELETE SET NULL (column)`) |
 | `0005_source_discoveries.sql` | `discoveries`: per-source proposals under review. Insert only as proposed/private; users update only label, value, status; provenance is immutable |
 | `0002_profile_onboarding.sql` | `introduction`, `interests` (max 12, slug-shaped, distinct), `onboarded_at`; `authenticated` may update only those and `display_name` on its own row |
+| `0009_cards.sql` | `cards` and immutable `card_revisions` (private only); `identity_erase()` also deletes cards |
+| `0010_ai_expression.sql` | `card_proposals`, `avatars`, `ai_usage`, private Storage bucket `avatar-drafts` (only where the `storage` schema exists) |
+| `0011_ai_usage_protection.sql` | `ai_limits`, atomic usage reservation, `media_tombstones` written on every avatar delete, maintenance functions for the nil user id |
+| `0012_public_profiles.sql` | `public_profiles` (handle, publication choices), reserved handles, allowlisted `SECURITY DEFINER` public reads for `anon` |
+| `0013_social.sql` | follows, connections, blocks, notifications, Circles with members, requests and bans, social rate limits, discovery |
+
+Apply order is the filename order. There is no `0004`. Full deployment steps, including the login role and its grants: `docs/deployment.md`. Account deletion removes a user's rows through `on delete cascade` from `auth.users`; only `media_tombstones` rows (storage paths, no content) may outlive the account, until the maintenance job confirms the object is gone.
 
 ## Design of `profiles`
 - `user_id` is the primary key and a foreign key to `auth.users(id)` with `ON DELETE CASCADE`. Ownership never changes (enforced by column privileges and a trigger, including for `service_role`).
