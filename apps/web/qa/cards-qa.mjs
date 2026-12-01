@@ -15,7 +15,9 @@ const here = dirname(fileURLToPath(import.meta.url));
 const htmlDir = resolve(process.argv[2] ?? join(here, "../qa-output/cards"));
 const out = resolve(process.argv[3] ?? join(here, "../qa-output/cards-qa"));
 const chunks = join(here, "../.next/static/chunks");
-const css = readdirSync(chunks).filter((f) => f.endsWith(".css")).map((f) => join(chunks, f));
+const css = readdirSync(chunks)
+  .filter((f) => f.endsWith(".css"))
+  .map((f) => join(chunks, f));
 if (css.length === 0) throw new Error("Run `pnpm build` first: no stylesheet found.");
 const snapshots = join(here, "../../../packages/card-renderer/src/__snapshots__");
 mkdirSync(out, { recursive: true });
@@ -33,7 +35,10 @@ function wrap(name) {
   const body = readFileSync(join(htmlDir, `${name}.html`), "utf8");
   const links = css.map((c) => `<link rel="stylesheet" href="${pathToFileURL(c).href}">`).join("");
   const file = join(out, `${name}.page.html`);
-  writeFileSync(file, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name}</title>${links}</head><body><main>${body}</main></body></html>`);
+  writeFileSync(
+    file,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name}</title>${links}</head><body><main>${body}</main></body></html>`,
+  );
   return pathToFileURL(file).href;
 }
 
@@ -81,7 +86,10 @@ for (const vp of viewports) {
         const focused = document.activeElement;
         if (!focused || focused === document.body) return null;
         // A visually hidden radio or checkbox shows focus on, and is named by, its label.
-        const el = focused.tagName === "INPUT" && focused.closest("label") ? focused.closest("label") : focused;
+        const el =
+          focused.tagName === "INPUT" && focused.closest("label")
+            ? focused.closest("label")
+            : focused;
         const cs = getComputedStyle(el);
         const r = el.getBoundingClientRect();
         return {
@@ -116,7 +124,8 @@ for (const vp of viewports) {
       await page.emulateMedia({ reducedMotion: "reduce" });
       const reduced = await animated();
       report.notes.push(`animations normal=${normal.join(",")} reduced=${reduced.join(",")}`);
-      if (!normal.length || normal.some((n) => n === "none")) fail("expected running animation without reduced motion");
+      if (!normal.length || normal.some((n) => n === "none"))
+        fail("expected running animation without reduced motion");
       if (reduced.some((n) => n !== "none")) fail("animation still runs under reduced motion");
       const moves = await page.evaluate(() => {
         const el = document.querySelector("article a span");
@@ -149,15 +158,21 @@ for (const file of files) {
       const sized = svg.replace("<svg ", `<svg width="${w}" height="${h}" `);
       const url = URL.createObjectURL(new Blob([sized], { type: "image/svg+xml;charset=utf-8" }));
       const img = new Image();
-      await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error("decode")); img.src = url; });
+      await new Promise((res, rej) => {
+        img.onload = res;
+        img.onerror = () => rej(new Error("decode"));
+        img.src = url;
+      });
       const c = document.createElement("canvas");
-      c.width = w; c.height = h;
+      c.width = w;
+      c.height = h;
       const ctx = c.getContext("2d");
       ctx.drawImage(img, 0, 0, w, h);
       const blob = await new Promise((r) => c.toBlob(r, "image/png"));
       const px = ctx.getImageData(0, 0, w, h).data;
       const seen = new Set();
-      for (let i = 0; i < px.length; i += 4 * 997) seen.add((px[i] << 16) | (px[i + 1] << 8) | px[i + 2]);
+      for (let i = 0; i < px.length; i += 4 * 997)
+        seen.add((px[i] << 16) | (px[i + 1] << 8) | px[i + 2]);
       return { bytes: blob.size, colors: seen.size, type: blob.type };
     },
     { svg, w, h },
@@ -169,5 +184,16 @@ for (const file of files) {
 }
 await browser.close();
 writeFileSync(join(out, "report.json"), JSON.stringify(report, null, 2));
-console.log(JSON.stringify({ failures: report.failures, notes: report.notes, browser: report.browser, png: Object.keys(report.png).length }, null, 2));
+console.log(
+  JSON.stringify(
+    {
+      failures: report.failures,
+      notes: report.notes,
+      browser: report.browser,
+      png: Object.keys(report.png).length,
+    },
+    null,
+    2,
+  ),
+);
 process.exit(report.failures.length ? 1 : 0);
