@@ -64,6 +64,10 @@ pnpm e2e                                     # Playwright, Microsoft Edge
 
 Latest results: [`docs/release/final-report.md`](docs/release/final-report.md). Release freeze and outstanding external verification: [`docs/release/release-freeze.md`](docs/release/release-freeze.md).
 
+## Project MCP server (optional, development only)
+
+`.kiro/settings/mcp.json` registers a read-only MCP server (`tools/untold-mcp`) that Kiro uses to list specs, show the next task and run a privacy check. It is not part of the product. It needs [`uv`](https://docs.astral.sh/uv/) installed and on the PATH, and the repository root opened as the workspace, because the config uses paths relative to it. Without those, Kiro cannot start the server and everything else still works.
+
 ## How it was built
 
 Spec-driven with Kiro: steering documents, one spec per feature (requirements, design, tasks), a project MCP server and property-based tests. An honest account, including what was not used, is in [`docs/kiro-usage/README.md`](docs/kiro-usage/README.md).

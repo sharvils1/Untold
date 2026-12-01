@@ -1,0 +1,11 @@
+
+{
+  "mcpServers": {
+    "untold": {
+      "command": "uv",
+      "args": ["run", "--python", "3.12", "--project", "tools/untold-mcp", "python", "tools/untold-mcp/server.py"],
+      "autoApprove": ["list_specs", "next_task", "read_spec", "check_public_routes"]
+    }
+  }
+}
+
