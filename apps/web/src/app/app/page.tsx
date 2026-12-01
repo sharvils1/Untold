@@ -50,9 +50,12 @@ export default async function AppHome() {
                   ? me.interests.map((id) => labels.get(id) ?? id).join(", ")
                   : "No interests chosen yet."}
               </Text>
-              <div className="mt-6">
+              <div className="mt-6 flex flex-wrap gap-3">
                 <ButtonLink href="/app/onboarding" linkComponent={Link} variant="secondary">
                   Edit profile
+                </ButtonLink>
+                <ButtonLink href="/app/account" linkComponent={Link} variant="secondary">
+                  Account
                 </ButtonLink>
               </div>
             </Card>

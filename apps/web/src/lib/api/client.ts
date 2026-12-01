@@ -129,6 +129,14 @@ async function fail(response: Response): Promise<never> {
 }
 
 export const api = {
+  deleteAccount: async (phrase: string): Promise<void> => {
+    const response = await send("/api/account/delete", {
+      method: "POST",
+      body: { confirm: true, phrase },
+      timeoutMs: 60_000,
+    });
+    if (!response.ok) await fail(response);
+  },
   getMe: () => request<Profile>("/api/me"),
   saveProfile: (input: ProfileInput) =>
     request<Profile>("/api/me/profile", { method: "PUT", body: input }),
