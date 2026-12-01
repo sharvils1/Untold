@@ -29,6 +29,7 @@ from fastapi.responses import JSONResponse, Response
 from jwt.algorithms import ECAlgorithm
 
 TOKEN_TTL = 3600
+SERVICE_KEY = "test-service-key"  # the double's own admin credential; not a real key
 
 
 def _iso() -> str:
@@ -159,6 +160,19 @@ def create_fake_auth(base_url: str, admin_dsn: str, ttl: int = TOKEN_TTL) -> Fas
         if bearer_subject(request) is None:
             return error(401, "bad_jwt", "invalid JWT")
         return Response(status_code=204)
+
+    @app.delete("/auth/v1/admin/users/{user_id}")
+    def admin_delete_user(user_id: str, request: Request) -> Response:
+        """The admin API needs the service key, never a user token (the real one checks too)."""
+        if request.headers.get("authorization") != f"Bearer {SERVICE_KEY}":
+            return error(403, "not_admin", "User not allowed")
+        u = by_id(user_id)
+        if u is None:
+            return error(404, "user_not_found", "User not found")
+        users.pop(u["email"], None)
+        with psycopg.connect(admin_dsn, autocommit=True) as conn:
+            conn.execute("delete from auth.users where id = %s", [user_id])
+        return Response(status_code=200)
 
     @app.get("/_test/health")
     def health() -> dict:

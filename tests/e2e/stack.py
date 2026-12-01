@@ -100,6 +100,10 @@ def main() -> None:
         provider.text_reply = text_reply
         provider.image_reply = image_reply
         install(app, provider, store)
+        from app.account.admin import SupabaseAuthAdmin
+        from fake_supabase_auth import SERVICE_KEY
+
+        app.state.auth_admin = SupabaseAuthAdmin(auth_url, SERVICE_KEY)  # the real client
         control = APIRouter(prefix="/_t")
 
         @control.post("/ai")
