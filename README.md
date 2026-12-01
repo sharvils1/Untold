@@ -62,7 +62,7 @@ pnpm typecheck && pnpm lint && pnpm test && pnpm format:check && pnpm build
 pnpm e2e                                     # Playwright, Microsoft Edge
 ```
 
-Latest results: [`docs/release/final-report.md`](docs/release/final-report.md).
+Latest results: [`docs/release/final-report.md`](docs/release/final-report.md). Release freeze and outstanding external verification: [`docs/release/release-freeze.md`](docs/release/release-freeze.md).
 
 ## How it was built
 
