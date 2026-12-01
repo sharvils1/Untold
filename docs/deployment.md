@@ -119,6 +119,6 @@ Then by hand: sign up, onboard, paste a reply (`tools/demo/sample_reply.py` make
 ## What is protected, and what is not
 
 - **AI cost:** per-user limits per minute, hour and day, a global daily image ceiling, and a cap on stored avatars per user, all enforced in the database (`public.ai_limits`, `public.ai_usage`). Identity erase keeps the usage counters, so erasing does not hand back the allowance. Account deletion removes them with the account; a new account starts with a fresh allowance, which is why sign-up limits matter (below).
-- **AI failure:** provider errors, timeouts, quota and refusals become typed errors with plain messages. The quota is released for calls that never ran. With no key, the AI controls are not rendered.
+- **AI failure:** provider errors, timeouts, quota and refusals become typed errors with plain messages. The quota is released for calls that never ran. With no key, the Studio shows a plain "not set up on this server" notice instead of the AI controls.
 - **Social abuse:** per-user rate limits on follows, connection requests and Circle actions (`public.social_limits`).
 - **Not protected:** sign-up is not rate limited by the app (Supabase Auth's own limits apply), there is no CAPTCHA, no per-IP limit, no reporting or moderation queue. Put the API behind your host's request limits.

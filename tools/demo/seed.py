@@ -3,7 +3,9 @@
 Every person, statement and Circle is FICTIONAL and written for this demo. No real personal data,
 no real conversation history, and no AI output is used or pretended. Statements are "written by
 you" attributes, so cards come from the deterministic generator. An avatar is created only when the
-API reports that image generation is available (`--avatar`), and then it is a genuine generation.
+API reports that image generation is available (`--avatar`). Against a real OpenAI key that is a
+genuine generation. On the local stack the provider is the FAKE test provider, so the "avatar" is a
+drawn gradient placeholder, not AI art, and must be described that way in a demo.
 
     cd services/api
     uv run python ../../tools/demo/seed.py            # create (skips accounts that already exist)
