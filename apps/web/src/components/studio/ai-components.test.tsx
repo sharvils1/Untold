@@ -320,7 +320,16 @@ const list = (avatars: Avatar[] = [], max = 12): AvatarList => ({
 });
 
 const avatarPreview = (over: Partial<AvatarPreview> = {}): AvatarPreview => ({
-  prompt: "A stylised avatar of a keeper. No text.",
+  prompt: "A stylised avatar of a keeper. Avoid: distorted eyes. No text.",
+  spec: {
+    mode: "archetype",
+    archetype: "seer",
+    palette: "ink",
+    motif: "lantern",
+    mood: "calm",
+    gender_presentation: "no_preference",
+    apparent_age: "no_preference",
+  },
   prompt_hash: "b".repeat(64),
   sends_photo: false,
   consent: null,
@@ -366,7 +375,7 @@ describe("AvatarStudio", () => {
     expect(screen.getByText("No avatars yet.")).toBeInTheDocument();
   });
 
-  it("previews the exact prompt, uses no identity text, and starts only on the second click", async () => {
+  it("previews the user's choices, keeps the exact prompt folded away, and starts only on the second click", async () => {
     const a = avatarActions();
     studio(a);
     await userEvent.selectOptions(screen.getByLabelText("Archetype"), "seer");
@@ -380,7 +389,14 @@ describe("AvatarStudio", () => {
       gender_presentation: "no_preference",
       apparent_age: "no_preference",
     });
-    expect(screen.getByText("A stylised avatar of a keeper. No text.")).toBeInTheDocument();
+    expect(
+      screen.getByText("A character from an archetype, seer, ink, lantern, calm"),
+    ).toBeInTheDocument();
+    const exact = screen.getByText("A stylised avatar of a keeper. Avoid: distorted eyes. No text.");
+    expect(exact).not.toBeVisible();
+    expect(exact.closest("details")).not.toHaveAttribute("open");
+    await userEvent.click(screen.getByText("See the exact words sent"));
+    expect(exact).toBeVisible();
     expect(screen.getByText(/Nothing from your identity is used/)).toBeInTheDocument();
     expect(screen.getByText(/Left: 5 this hour, 20 today/)).toBeInTheDocument();
     expect(a.start).not.toHaveBeenCalled();

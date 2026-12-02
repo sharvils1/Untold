@@ -90,10 +90,48 @@ def test_preview_shows_the_exact_prompt_and_calls_nothing(av):
     s, provider, _ = av
     p = preview(s)
     assert p["prompt"] == prompt.build_prompt(SPEC) and p["sends_photo"] is False
+    assert p["prompt_hash"] == prompt.prompt_hash(SPEC) and p["spec"]["archetype"] == "keeper"
     assert p["consent"] is None and p["model"] == "fake-image" and p["size"] == "1024x1024"
     assert p["quality"] == "low" and p["quota"]["minute"]["left"] == 3
     assert "no text" in p["prompt"]
     assert provider.image_calls == []
+
+
+def test_preview_prompt_is_exactly_what_the_worker_sends(av):
+    """Regression: the preview contract is `prompt` + `prompt_hash`, and the prompt shown is the
+    one the generation worker sends for the same choices."""
+    s, provider, _ = av
+    chosen = SPEC | {"gender_presentation": "feminine", "apparent_age": "40s"}
+    p = preview(s, chosen)
+    assert isinstance(p["prompt"], str) and p["prompt"]
+    assert p["prompt_hash"] == prompt.prompt_hash(chosen)
+    data = dict(chosen) | {"prompt_hash": p["prompt_hash"]}
+    assert s.client.post("/api/avatars", data=data, headers=h()).status_code == 202
+    assert [c["prompt"] for c in provider.image_calls] == [p["prompt"]]
+    changed = preview(s, chosen | {"apparent_age": "20s"})
+    assert changed["prompt_hash"] != p["prompt_hash"] and changed["prompt"] != p["prompt"]
+    other = preview(s, chosen | {"gender_presentation": "masculine"})
+    assert other["prompt_hash"] != p["prompt_hash"]
+
+
+def test_only_the_preview_returns_a_prompt(av):
+    s, _, _ = av
+    p = preview(s)
+    started = ok(s)
+    bodies = [
+        started, one(s, started["id"]), get(s, "/api/avatars").json(),
+        get(s, "/api/ai/status").json(), start(s, prompt_hash="0" * 64).json(),
+        s.client.post(f"/api/avatars/{started['id']}/regenerate", json={"prompt_hash": "0" * 64},
+                      headers=h()).json(),
+    ]  # fmt: skip
+
+    def keys(v):
+        if isinstance(v, dict):
+            return set(v) | set().union(*(keys(x) for x in v.values()))
+        return set().union(*(keys(x) for x in v)) if isinstance(v, list) else set()
+
+    for body in bodies:
+        assert "prompt" not in keys(body) and p["prompt"] not in json.dumps(body)
 
 
 def test_nothing_generates_without_the_explicit_start_call(av):
@@ -591,6 +629,7 @@ def test_appearance_choices_reach_the_provider_and_are_confirmed(av):
     chosen = SPEC | {"gender_presentation": "masculine", "apparent_age": "30s"}
     p = preview(s, chosen)
     assert "clearly masculine-presenting" in p["prompt"] and "thirties" in p["prompt"]
+    assert p["spec"]["gender_presentation"] == "masculine" and p["spec"]["apparent_age"] == "30s"
     assert p["prompt_hash"] != preview(s)["prompt_hash"]
     done = one(s, ok(s, spec=chosen)["id"])
     assert done["spec"]["gender_presentation"] == "masculine"

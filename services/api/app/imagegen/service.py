@@ -87,6 +87,7 @@ def preview(database: Database, user: AuthUser, ai: AIContext, body: SpecIn) -> 
     photo_mode = spec["mode"] == "photo"
     return AvatarPreviewOut(
         prompt=prompt.build_prompt(spec),
+        spec=spec,
         prompt_hash=prompt.prompt_hash(spec),
         sends_photo=photo_mode,
         consent=Consent(version=prompt.CONSENT_VERSION, text=prompt.CONSENT_TEXT)

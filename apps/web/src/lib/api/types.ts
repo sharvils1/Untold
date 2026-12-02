@@ -457,7 +457,10 @@ export interface AvatarSpec {
   appearance_note?: string;
 }
 export interface AvatarPreview {
+  /** The exact server-built text the provider receives. Only the preview returns it. */
   prompt: string;
+  /** The validated choices, for a plain-language summary. */
+  spec: AvatarSpec;
   prompt_hash: string;
   sends_photo: boolean;
   consent: { version: string; text: string } | null;

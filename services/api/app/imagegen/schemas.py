@@ -29,9 +29,14 @@ class Consent(BaseModel):
 
 
 class AvatarPreviewOut(BaseModel):
-    """Everything that would be sent, shown before it is. Calls no provider."""
+    """Everything that would be sent, shown before it is. Calls no provider.
+
+    `prompt` is the exact server-built text the worker sends; `prompt_hash` binds the confirmation
+    to it. `spec` is the validated choices, for a plain-language summary. Only this endpoint
+    returns the prompt."""
 
     prompt: str
+    spec: dict[str, str]
     prompt_hash: str
     sends_photo: bool
     consent: Consent | None

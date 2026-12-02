@@ -95,8 +95,10 @@ export const aiCopy = {
       "A PNG, JPEG or WebP up to 4 MB. Metadata such as location is removed. The photo is not kept.",
     consent: "I agree to this.",
     show: "Show what will be sent",
-    sendTitle: "This is exactly what will be sent",
-    promptLabel: "Prompt",
+    sendTitle: "Here is what the mirror will paint",
+    summaryLabel: "Your choices",
+    exactLabel: "See the exact words sent",
+    summaryPhoto: "Your photo, redrawn",
     noIdentity:
       "Nothing from your identity is used. The picture is made from the choices above only.",
     make: "Make my avatar",

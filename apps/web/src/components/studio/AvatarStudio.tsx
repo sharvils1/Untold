@@ -47,6 +47,21 @@ function message(code: string, fallback: string): string {
   return (copy.errors as Record<string, string>)[code] ?? fallback ?? copy.errors.generic;
 }
 
+/** A short, plain-language line of the user's own choices. */
+function summarize(s: AvatarSpec): string {
+  const parts: string[] = [s.mode === "photo" ? copy.summaryPhoto : copy.modes[s.mode]];
+  if (s.mode !== "photo") parts.push(s.archetype);
+  parts.push(s.palette, s.motif, s.mood);
+  if (s.mode !== "abstract") {
+    const g = s.gender_presentation ?? "no_preference";
+    const a = s.apparent_age ?? "no_preference";
+    if (g === "custom" && s.appearance_note) parts.push(s.appearance_note);
+    else if (g !== "no_preference") parts.push(copy.genders[g as keyof typeof copy.genders] ?? g);
+    if (a !== "no_preference") parts.push(copy.ages[a as keyof typeof copy.ages] ?? a);
+  }
+  return parts.join(", ");
+}
+
 export function AvatarStudio({
   initial,
   available,
@@ -231,9 +246,17 @@ export function AvatarStudio({
               </Heading>
               <div className="rounded-card border border-border bg-surface p-3">
                 <Text size="small" tone="muted">
-                  {copy.promptLabel}
+                  {copy.summaryLabel}
                 </Text>
-                <Text size="small">{preview.prompt}</Text>
+                <Text size="small">{summarize(preview.spec)}</Text>
+                <details className="mt-2">
+                  <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm text-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                    {copy.exactLabel}
+                  </summary>
+                  <Text size="small" className="mt-2 whitespace-pre-wrap">
+                    {preview.prompt}
+                  </Text>
+                </details>
               </div>
               <Text size="small" tone="muted">
                 {preview.provider}, {preview.model}, {preview.size}, {preview.quality} quality.{" "}
