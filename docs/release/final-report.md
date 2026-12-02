@@ -48,7 +48,7 @@ One run of `pnpm e2e` failed during this work because `UNTOLD_DEMO_SEED` was lef
 - **Local demo avatar** is a gradient drawn by the fake provider. The public page does not label it, so say so in a demo.
 - **Hooks and custom agents** are configured but have no recorded run.
 - **Not tested:** Safari, Firefox, screen readers, real mobile devices.
-- `.kiro/settings/mcp.json` exists locally but is **not committed**. Committing it is your decision (it contains no secrets: a `uv run` command and an auto-approve list).
+- `.kiro/settings/mcp.json` was not committed at this report, and was committed afterwards in `ea60c1b` (it contains no secrets: a `uv run` command and an auto-approve list).
 
 ## Devpost submission checklist
 

@@ -44,7 +44,7 @@ export function DeleteAccount({ remove }: DeleteAccountProps) {
   if (!asking) {
     return (
       <Button variant="secondary" onClick={() => setAsking(true)}>
-        Delete my account�
+        Delete my account…
       </Button>
     );
   }

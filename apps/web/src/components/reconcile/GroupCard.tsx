@@ -51,7 +51,7 @@ function decisionText(group: ReconGroup, labels: Record<string, string>): string
     case "keep_multiple":
       return `You chose to keep ${chosen.length} statements together. Saved as your decision.`;
     case "edit":
-      return `You wrote your own version: �${d.label}: ${d.value}�. Saved as your decision.`;
+      return `You wrote your own version: “${d.label}: ${d.value}”. Saved as your decision.`;
     case "reject":
       return "You rejected this. It stays here with its sources, and you can decide again.";
     case "defer":
@@ -203,7 +203,7 @@ export function GroupCard({
                   <label htmlFor={choosing ? checkId : undefined} className="block">
                     <span className="text-xs font-semibold uppercase tracking-wide text-accent">
                       {providerName(c.provider)}
-                      {proposed ? " � proposed wording" : ""}
+                      {proposed ? " · proposed wording" : ""}
                     </span>
                     <span className="mt-1 block text-text">
                       {c.label !== title ? <strong>{c.label}: </strong> : null}

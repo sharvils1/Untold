@@ -39,7 +39,7 @@ export function ReconcileButton({
   return (
     <div>
       <Button onClick={go} disabled={pending}>
-        {pending ? "Comparing�" : label}
+        {pending ? "Comparing…" : label}
       </Button>
       {message ? (
         <Text size="small" tone="muted" className="mt-2" role="status">

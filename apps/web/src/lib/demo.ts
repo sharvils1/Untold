@@ -1,14 +1,33 @@
 /**
  * Demo-data labels. Off unless the deployment turns them on, so a real user is never labelled.
  *
- * - NEXT_PUBLIC_DEMO_SEEDED=1: the fictional people created by tools/demo/seed.py are marked as
+ * - NEXT_PUBLIC_DEMO_SEEDED=1: the fictional people created by tools/demo/seed.py (data in people.py) are marked as
  *   demo profiles wherever they appear. Set it only where that seed was run.
  * - NEXT_PUBLIC_PLACEHOLDER_AVATARS=1: every avatar is marked as a placeholder. Set it only where
  *   the API runs the fake test provider (the local stack), whose pictures are drawn gradients.
  *
- * `DEMO_HANDLES` must equal the handles in tools/demo/seed.py (checked by demo.test.ts).
+ * `DEMO_HANDLES` must equal the handles in tools/demo/people.py (checked by demo.test.ts).
  */
-export const DEMO_HANDLES: readonly string[] = ["mira_vale", "oren_hale", "juniper_ash"];
+export const DEMO_HANDLES: readonly string[] = [
+  "mira_vale",
+  "oren_hale",
+  "juniper_ash",
+  "mirror_guest",
+  "thea_marlowe",
+  "ezra_quill",
+  "sable_ito",
+  "cassius_reed",
+  "lena_okoro",
+  "wren_alder",
+  "dario_vance",
+  "imogen_frost",
+  "kit_navarro",
+  "rowan_pike",
+  "ines_calloway",
+  "tobias_hart",
+  "margot_sun",
+  "nico_sandoval",
+];
 
 export interface DemoFlags {
   seeded: boolean;

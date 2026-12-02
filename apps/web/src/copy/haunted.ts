@@ -10,6 +10,7 @@ export const brand = {
 export const nav = [
   { href: "/", label: "The mirror" },
   { href: "/#journey", label: "The journey" },
+  { href: "/judges", label: "For judges" },
   { href: "/sign-in", label: "Sign in" },
 ] as const;
 

@@ -48,6 +48,7 @@ def test_every_engine_proposal_is_valid_and_traces_to_active_attributes(items, v
                 word in allowed
                 or word in fixed
                 or word.isdigit()
+                or (word.endswith("\u2026") and word.rstrip("\u2026").isdigit())  # cut inside "+ N more"
                 or any(a.startswith(word.rstrip("…")) for a in allowed)
                 or (word.endswith("…") and "more".startswith(word.rstrip("…")))  # cut inside "more"
             ), word

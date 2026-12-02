@@ -6,9 +6,9 @@ sys.path.insert(0, str(ROOT / "tools" / "untold-mcp"))
 import specs  # noqa: E402
 
 
-def test_all_twelve_specs_have_three_documents():
+def test_all_specs_have_three_documents():
     status = specs.spec_status(ROOT)
-    assert len(status) == 12
+    assert len(status) == 13
     for s in status:
         assert s["files"] == ["design.md", "requirements.md", "tasks.md"], s["spec"]
         assert s["tasks_total"] > 0, s["spec"]

@@ -34,7 +34,7 @@ packages/ui             Shared React components and design tokens
 database/migrations     Plain SQL migrations 0001 to 0013, applied in filename order
 tools/demo              Demo seed, synthetic sample reply, production smoke test
 tools/untold-mcp        Project MCP server used during development (not a product feature)
-.kiro/                  Steering, 12 specs, hooks, custom agents
+.kiro/                  Steering, 13 specs, hooks, custom agents
 ```
 
 ## Run it locally without any accounts

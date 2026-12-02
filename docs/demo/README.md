@@ -1,5 +1,7 @@
 # Demo and judge guide
 
+The judge guide lives in the app at `/judges` (six guided paths over the real product). The demo world is 17 fictional people plus one guest account for judges, defined in `tools/demo/people.py`. How to provision it, safely and repeatably, is in [`judge-provisioning.md`](judge-provisioning.md). The older notes below still describe the three original people, who are part of that world.
+
 Judges do not need any AI account. UNTOLD never connects to ChatGPT, Claude or Gemini: the user copies a prompt into an assistant and pastes the reply back. For the demo there is a synthetic reply generator, and three fictional people are seeded so the social features have someone to find.
 
 ## What is real and what is not
@@ -21,7 +23,7 @@ Labels are off by default, so a real user is never marked. They are build-time p
 
 | Flag | Set it when | Effect |
 |---|---|---|
-| `NEXT_PUBLIC_DEMO_SEEDED=1` | the demo seed was run on this deployment | A small "Demo profile" badge next to Mira, Oren and Juniper in Discover, People and Circles, and a note on their public pages saying the person is fictional |
+| `NEXT_PUBLIC_DEMO_SEEDED=1` | the demo seed was run on this deployment | A small "Demo profile" badge next to every person in `tools/demo/people.py` in Discover, People and Circles, and a note on their public pages saying the person is fictional |
 | `NEXT_PUBLIC_PLACEHOLDER_AVATARS=1` | the API uses the fake test provider (the local stack only) | A line under every avatar on public pages saying it is a placeholder, not AI-generated, and the same notice in the avatar Studio |
 
 On a hosted deployment with a real OpenAI key, set only `NEXT_PUBLIC_DEMO_SEEDED=1`. The handles that get the label are fixed in `apps/web/src/lib/demo.ts` and a test keeps that list equal to the seed. Synthetic pasted replies are marked in their own evidence text ("Synthetic demo evidence. Not from a real AI conversation."), which is shown on the review screen. Nothing marks a synthetic reply once its statements are added to someone's identity, so say so when you demo it.
@@ -50,7 +52,7 @@ uv run python ../../tests/e2e/stack.py # wait for "DEMO READY"
 $env:NEXT_PUBLIC_SUPABASE_URL = "http://127.0.0.1:54421"
 $env:NEXT_PUBLIC_SUPABASE_ANON_KEY = "local-test-anon-key"
 $env:NEXT_PUBLIC_API_BASE_URL = "http://127.0.0.1:8010"
-$env:NEXT_PUBLIC_DEMO_SEEDED = "1"             # labels the three fictional people
+$env:NEXT_PUBLIC_DEMO_SEEDED = "1"             # labels the fictional people
 $env:NEXT_PUBLIC_PLACEHOLDER_AVATARS = "1"     # labels avatars as test placeholders
 pnpm --filter web build
 pnpm --filter web exec next start -p 3010 -H 127.0.0.1
@@ -61,7 +63,7 @@ Open `http://127.0.0.1:3010`. Do not leave `UNTOLD_DEMO_SEED` set when you run `
 ## Reset
 
 - **Local:** stop the stack (Ctrl+C). The database is throwaway, so the next start is clean and is seeded again.
-- **Hosted:** `cd services/api && uv run python ../../tools/demo/seed.py --reset` with `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `API_URL` and `DEMO_PASSWORD` set. It deletes each demo account through the real account-deletion endpoint, then recreates everything. Without `--reset` it leaves existing demo accounts alone and only fills in what is missing.
+- **Hosted:** `--reset` is refused. The seed rejects `--reset` (and `--local`) unless both the auth URL and the API URL are genuine loopback addresses, whatever the password. To remove a demo account from a hosted project, sign in as that account and use Account, Delete my account, then run the seed again without `--reset`. Without `--reset` the seed leaves existing demo accounts alone and only fills in what is missing.
 
 ## Judge testing instructions
 

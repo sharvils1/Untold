@@ -1,4 +1,5 @@
 import { AppShell, Text } from "@untold/ui";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { brand, nav, navSignedIn } from "@/copy/haunted";
 import { SignOutButton } from "./auth/SignOutButton";
@@ -23,7 +24,13 @@ export function SiteShell({
       }
       footer={
         <Text tone="muted" size="small">
-          {brand.name}. {brand.tagline}
+          {brand.name}. {brand.tagline}{" "}
+          <Link
+            href="/judges"
+            className="inline-flex min-h-11 items-center underline underline-offset-4"
+          >
+            Judge guide
+          </Link>
         </Text>
       }
     >

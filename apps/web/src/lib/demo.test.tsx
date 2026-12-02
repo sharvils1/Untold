@@ -19,8 +19,10 @@ describe("demo labels", () => {
   });
 
   it("match exactly the handles the demo seed creates", () => {
-    const seed = readFileSync(resolve(__dirname, "../../../../tools/demo/seed.py"), "utf8");
-    const handles = [...seed.matchAll(/"handle": "([a-z0-9_]+)"/g)].map((m) => m[1]);
+    const seed = readFileSync(resolve(__dirname, "../../../../tools/demo/people.py"), "utf8");
+    const handles = [...seed.matchAll(/_p\(\s*"[a-z]+",\s*"[^"]+",\s*"([a-z0-9_]+)"/g)].map(
+      (m) => m[1],
+    );
     expect([...new Set(handles)].sort()).toEqual([...DEMO_HANDLES].sort());
   });
 

@@ -86,7 +86,7 @@ export function DeleteImport({
       ) : null}
       <div className="mt-3 flex flex-wrap gap-3">
         <Button onClick={confirm} disabled={pending} autoFocus>
-          {pending ? "Deleting�" : "Delete permanently"}
+          {pending ? "Deleting…" : "Delete permanently"}
         </Button>
         <Button variant="secondary" onClick={cancel} disabled={pending}>
           Keep it
