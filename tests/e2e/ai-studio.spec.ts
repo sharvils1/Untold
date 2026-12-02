@@ -219,9 +219,13 @@ test("AI wording and avatars in a real signed-in browser (fake provider)", async
   await atEveryWidth(page, "avatars-empty");
 
   await page.getByLabel("Archetype", { exact: true }).selectOption("seer");
+  await page.getByLabel("Gender presentation").selectOption("masculine");
+  await page.getByLabel("Apparent age").selectOption("30s");
   await page.getByRole("button", { name: "Show what will be sent" }).click();
   await expect(page.getByText(/Nothing from your identity is used/)).toBeVisible();
   await expect(page.getByText(/seer archetype/)).toBeVisible();
+  await expect(page.getByText(/clearly masculine-presenting/)).toBeVisible();
+  await expect(page.getByText(/in their thirties/)).toBeVisible();
   await atEveryWidth(page, "avatars-preview");
 
   // Loading state with real polling.

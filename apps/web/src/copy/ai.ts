@@ -69,6 +69,27 @@ export const aiCopy = {
     palette: "Palette",
     motif: "Motif",
     mood: "Mood",
+    appearanceHelp:
+      "These describe how the picture looks. They are not about who you are, and nothing is guessed for you.",
+    gender: "Gender presentation",
+    genders: {
+      masculine: "Masculine",
+      feminine: "Feminine",
+      androgynous: "Androgynous",
+      no_preference: "No preference",
+      custom: "Custom",
+    },
+    age: "Apparent age",
+    ages: {
+      teen: "Teen",
+      "20s": "20s",
+      "30s": "30s",
+      "40s": "40s",
+      "50plus": "50+",
+      no_preference: "No preference",
+    },
+    note: "Describe the look",
+    noteHelp: "Up to 80 characters: letters, spaces, commas, hyphens and apostrophes.",
     photo: "Your photo",
     photoHelp:
       "A PNG, JPEG or WebP up to 4 MB. Metadata such as location is removed. The photo is not kept.",

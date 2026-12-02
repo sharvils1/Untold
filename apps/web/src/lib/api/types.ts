@@ -451,6 +451,10 @@ export interface AvatarSpec {
   palette: string;
   motif: string;
   mood: string;
+  /** Absent on avatars made before these choices existed. Describes the figure only. */
+  gender_presentation?: string;
+  apparent_age?: string;
+  appearance_note?: string;
 }
 export interface AvatarPreview {
   prompt: string;

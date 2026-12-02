@@ -377,6 +377,8 @@ describe("AvatarStudio", () => {
       palette: "ink",
       motif: "lantern",
       mood: "calm",
+      gender_presentation: "no_preference",
+      apparent_age: "no_preference",
     });
     expect(screen.getByText("A stylised avatar of a keeper. No text.")).toBeInTheDocument();
     expect(screen.getByText(/Nothing from your identity is used/)).toBeInTheDocument();

@@ -104,6 +104,9 @@ def start(
     motif: Annotated[str, Form()],
     mood: Annotated[str, Form()],
     prompt_hash: Annotated[str, Form(pattern=r"^[0-9a-f]{64}$")],
+    gender_presentation: Annotated[str, Form()] = "no_preference",
+    apparent_age: Annotated[str, Form()] = "no_preference",
+    appearance_note: Annotated[str | None, Form()] = None,
     photo_consent: Annotated[bool, Form()] = False,
     consent_version: Annotated[str | None, Form()] = None,
     photo_file: Annotated[UploadFile | None, File()] = None,
@@ -113,7 +116,11 @@ def start(
     if length is not None and length.isdigit() and int(length) > MAX_UPLOAD:
         raise ApiError("photo_too_large", "The photo is larger than 4 MB.", 413)
     data = photo_file.file.read(photo.MAX_BYTES + 1) if photo_file is not None else None
-    spec = {"mode": mode, "archetype": archetype, "palette": palette, "motif": motif, "mood": mood}
+    spec = {
+        "mode": mode, "archetype": archetype, "palette": palette, "motif": motif, "mood": mood,
+        "gender_presentation": gender_presentation, "apparent_age": apparent_age,
+        "appearance_note": appearance_note,
+    }  # fmt: skip
     avatar, job = service.start(
         database, user, ai, spec, prompt_hash, data or None, photo_consent, consent_version
     )

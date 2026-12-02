@@ -233,7 +233,7 @@ def regenerate_spec(database: Database, user: AuthUser, avatar_id: uuid.UUID) ->
             "Photos are not kept. Choose the photo again to make another picture.",
             422,
         )
-    return {k: str(row["spec"][k]) for k in prompt.KEYS}
+    return {k: str(row["spec"][k]) for k in prompt.ALL_KEYS if row["spec"].get(k)}
 
 
 # ---- reading --------------------------------------------------------------------------------

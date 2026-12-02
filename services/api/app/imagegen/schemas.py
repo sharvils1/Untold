@@ -12,6 +12,9 @@ class SpecIn(BaseModel):
     palette: str
     motif: str
     mood: str
+    gender_presentation: str = "no_preference"
+    apparent_age: str = "no_preference"
+    appearance_note: str | None = None
 
 
 class QuotaOut(BaseModel):

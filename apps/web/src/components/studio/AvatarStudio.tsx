@@ -6,7 +6,16 @@ import { useEffect, useState } from "react";
 import type { AiResult } from "@/app/app/studio/ai-actions";
 import { aiCopy } from "@/copy/ai";
 import type { Avatar, AvatarList, AvatarPreview, AvatarSpec } from "@/lib/api/types";
-import { ARCHETYPES, MODES, MOODS, MOTIFS, PALETTES } from "@/lib/studio/avatar-vocab";
+import {
+  APPARENT_AGES,
+  APPEARANCE_NOTE_MAX,
+  ARCHETYPES,
+  GENDER_PRESENTATIONS,
+  MODES,
+  MOODS,
+  MOTIFS,
+  PALETTES,
+} from "@/lib/studio/avatar-vocab";
 
 const copy = aiCopy.avatars;
 
@@ -53,6 +62,8 @@ export function AvatarStudio({
     palette: "ink",
     motif: "lantern",
     mood: "calm",
+    gender_presentation: "no_preference",
+    apparent_age: "no_preference",
     ...defaults,
   });
   const [photo, setPhoto] = useState<File | null>(null);
@@ -115,7 +126,10 @@ export function AvatarStudio({
     }
     setBusy(true);
     try {
-      const r = await actions.preview(spec);
+      const { appearance_note: note, ...rest } = spec;
+      const r = await actions.preview(
+        spec.gender_presentation === "custom" ? { ...rest, appearance_note: note ?? "" } : rest,
+      );
       if (r.ok) {
         setPreview(r.data);
         setStep("preview");
@@ -134,7 +148,12 @@ export function AvatarStudio({
       return;
     }
     const form = new FormData();
-    for (const [k, v] of Object.entries(spec)) form.set(k, v);
+    for (const [k, v] of Object.entries(spec)) {
+      if (v === undefined || (k === "appearance_note" && spec.gender_presentation !== "custom")) {
+        continue;
+      }
+      form.set(k, v);
+    }
     form.set("prompt_hash", preview.prompt_hash);
     if (preview.sends_photo && preview.consent && photo) {
       form.set("photo_consent", "true");
@@ -302,6 +321,61 @@ export function AvatarStudio({
                   </div>
                 ))}
               </div>
+              {spec.mode !== "abstract" ? (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <p className="text-sm text-muted sm:col-span-2">{copy.appearanceHelp}</p>
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="av-gender" className="text-sm text-muted">
+                      {copy.gender}
+                    </label>
+                    <select
+                      id="av-gender"
+                      value={spec.gender_presentation ?? "no_preference"}
+                      onChange={(e) => update("gender_presentation", e.target.value)}
+                      className={selectClass}
+                    >
+                      {GENDER_PRESENTATIONS.map((o) => (
+                        <option key={o} value={o}>
+                          {copy.genders[o]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="av-age" className="text-sm text-muted">
+                      {copy.age}
+                    </label>
+                    <select
+                      id="av-age"
+                      value={spec.apparent_age ?? "no_preference"}
+                      onChange={(e) => update("apparent_age", e.target.value)}
+                      className={selectClass}
+                    >
+                      {APPARENT_AGES.map((o) => (
+                        <option key={o} value={o}>
+                          {copy.ages[o]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {spec.gender_presentation === "custom" ? (
+                    <div className="flex flex-col gap-1.5 sm:col-span-2">
+                      <label htmlFor="av-note" className="text-sm text-muted">
+                        {copy.note}
+                      </label>
+                      <input
+                        id="av-note"
+                        type="text"
+                        maxLength={APPEARANCE_NOTE_MAX}
+                        value={spec.appearance_note ?? ""}
+                        onChange={(e) => update("appearance_note", e.target.value)}
+                        className={selectClass}
+                      />
+                      <p className="text-xs text-muted">{copy.noteHelp}</p>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
               {photoMode ? (
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="av-photo" className="text-sm font-medium text-text">
