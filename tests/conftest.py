@@ -11,6 +11,25 @@ import pytest
 from dbutil import MIGRATIONS, TempPostgres, apply_migration, apply_shim
 
 
+@pytest.fixture(autouse=True)
+def _ignore_local_env_file(request, monkeypatch):
+    """Tests never read the developer's root `.env`, so a machine with real keys behaves like CI.
+    App code loads settings with the default file; here that default becomes "no file". A test
+    that passes its own file is unaffected. Opt-in `live` tests keep reading `.env` on purpose."""
+    if request.node.get_closest_marker("live"):
+        return
+    try:
+        from app import config
+    except ImportError:  # a test run without the API package (e.g. the MCP helper tests)
+        return
+    real = config._load
+
+    def load(cls, scope, env_file):
+        return real(cls, scope, None if env_file == config.DEFAULT_ENV_FILE else env_file)
+
+    monkeypatch.setattr(config, "_load", load)
+
+
 @pytest.fixture(scope="session")
 def pg_server():
     bin_dir = dbutil.find_pg_bin()
