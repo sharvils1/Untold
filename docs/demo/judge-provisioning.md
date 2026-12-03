@@ -14,6 +14,10 @@ Everything is created through the public API by `tools/demo/seed.py`. Nothing to
 
 The synthetic replies say so in every evidence line ("Synthetic demo evidence ... Not from a real AI conversation."). After promotion nothing in the identity marks them, so say so when you present them.
 
+## What the judge pages need from the seed
+
+The public judge demo (`/judges/demo/*`) shows people only if they are seeded and published on the server the web app points at. Run the seed first; before that the pages say plainly that the demo world is not there yet. The reconciliation replay needs no seed (it is a generated file), but `verify.py` checks it against the live judge account. Portraits appear only if the seed ran with `--avatar` (not approved for production yet). Without them the gallery says so and people show monograms.
+
 ## Safety properties
 
 - Idempotent. An account that exists and is published is left alone. Follows and connections are idempotent in the database. Circles are matched by owner and name. Joins are idempotent. Run it twice and nothing changes.

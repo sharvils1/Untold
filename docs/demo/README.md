@@ -2,6 +2,8 @@
 
 The judge guide lives in the app at `/judges` (six guided paths over the real product). The demo world is 17 fictional people plus one guest account for judges, defined in `tools/demo/people.py`. How to provision it, safely and repeatably, is in [`judge-provisioning.md`](judge-provisioning.md). The older notes below still describe the three original people, who are part of that world.
 
+The guided paths work **without an account**. They open a public, read-only demo under `/judges/demo/` (Discoveries, a reconciliation replay, card showcase, avatar gallery, demo profiles). Those pages read only the API's public profile endpoint for the fictional handles, and the replay comes from `judge-demo.generated.json`, made by `tools/demo/export_judge_demo.py` from the seeded synthetic replies. After changing `judge_replies.py` or `people.py`, run `cd services/api && uv run python ../../tools/demo/export_judge_demo.py`. A pytest check fails if the file is stale. `pnpm e2e:judges` tests the demo against a seeded local stack.
+
 Judges do not need any AI account. UNTOLD never connects to ChatGPT, Claude or Gemini: the user copies a prompt into an assistant and pastes the reply back. For the demo there is a synthetic reply generator, and three fictional people are seeded so the social features have someone to find.
 
 ## What is real and what is not

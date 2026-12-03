@@ -30,12 +30,15 @@ export function PublicProfileView({
   profile,
   avatarSrc,
   preview = false,
+  cta,
   demo = readDemoFlags(),
 }: {
   profile: PublicProfileBody;
   avatarSrc?: string;
   /** Rendered inside the owner's publish flow: no avatar request, no sign-up call to action. */
   preview?: boolean;
+  /** Show the sign-up call to action. Defaults to on, except inside the publish preview. */
+  cta?: boolean;
   /** Demo labels; read from the environment unless a test passes them. */
   demo?: DemoFlags;
 }) {
@@ -184,7 +187,7 @@ export function PublicProfileView({
         </Section>
       ) : null}
 
-      {!preview ? (
+      {(cta ?? !preview) ? (
         <Section>
           <Container>
             <div className="mx-auto max-w-3xl rounded-card border border-border bg-surface-raised p-6 text-center">

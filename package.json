@@ -11,6 +11,7 @@
     "test": "pnpm -r --if-present test",
     "build": "pnpm --filter web build",
     "e2e": "playwright test",
+    "e2e:judges": "playwright test -c playwright.judges.config.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

@@ -11,7 +11,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-import { JUDGE_HANDLE, judgePaths } from "@/copy/judges";
+import { DEMO_ROUTES, JUDGE_HANDLE, judgePaths, stepHref } from "@/copy/judges";
 import { DEMO_HANDLES } from "@/lib/demo";
 import JudgesPage from "./page";
 import JudgePathPage, { generateStaticParams } from "./[slug]/page";
@@ -33,9 +33,10 @@ describe("judge landing", () => {
     });
   });
 
-  it("leads visitors to sign-in and signed-in users to the app", async () => {
+  it("says no account is needed and offers the full product only as an explicit choice", async () => {
     signedIn.value = false;
     const { unmount } = render(await JudgesPage());
+    expect(screen.getByText(/No account is needed/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Enter the full product" })).toHaveAttribute(
       "href",
       "/sign-in",
@@ -74,9 +75,9 @@ describe("judge paths", () => {
       );
       expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
       expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(p.name);
-      expect(
-        screen.getAllByRole("link", { name: new RegExp(`^${p.steps[0]!.cta}`) }).length,
-      ).toBeGreaterThan(0);
+      for (const step of p.steps) {
+        expect(screen.getAllByRole("link", { name: new RegExp(`^${step.cta}`) }).length).toBe(1);
+      }
       levels().forEach((l, i, all) => {
         if (i > 0) expect(l - all[i - 1]!).toBeLessThanOrEqual(1);
       });
@@ -98,13 +99,51 @@ describe("judge paths", () => {
         }
   });
 
-  it("points public steps at demo people or the home page", () => {
+  it("keeps every step inside the public demo or the repository, never a signed-in screen", () => {
+    for (const p of judgePaths)
+      for (const s of p.steps) {
+        expect(["demo", "repo"], `${p.slug}: ${s.title}`).toContain(s.kind);
+        const href = stepHref(s, p.slug);
+        if (s.kind === "demo") {
+          expect(href.startsWith("/judges/demo/"), href).toBe(true);
+          expect(href).toContain(`?path=${p.slug}`);
+          const route = s.href.split("#")[0]!;
+          expect(DEMO_ROUTES as readonly string[], `${p.slug}: ${route}`).toContain(route);
+          expect(href).not.toMatch(/\/app(\/|$)|sign-in|sign-up/);
+        } else {
+          expect(href.startsWith("https://github.com/sharvils1/Untold/")).toBe(true);
+        }
+      }
+  });
+
+  it("sends person routes only to fictional demo people", () => {
     for (const p of judgePaths)
       for (const s of p.steps)
-        if (s.kind === "public" && s.href.startsWith("/u/")) {
-          expect(DEMO_HANDLES).toContain(s.href.slice(3));
+        if (s.kind === "demo" && s.href.startsWith("people/")) {
+          expect(DEMO_HANDLES).toContain(s.href.slice(7).split("#")[0]);
         }
     expect(DEMO_HANDLES).toContain(JUDGE_HANDLE);
+  });
+
+  it("gives every path a different journey, not the same list of screens", () => {
+    const journeys = judgePaths.map((p) =>
+      p.steps
+        .filter((s) => s.kind === "demo")
+        .map((s) => s.href)
+        .join("|"),
+    );
+    expect(new Set(journeys).size).toBe(journeys.length);
+  });
+
+  it("says the demo needs no sign-in on every path", async () => {
+    for (const p of judgePaths) {
+      const { unmount } = render(
+        await JudgePathPage({ params: Promise.resolve({ slug: p.slug }) }),
+      );
+      expect(screen.getByText(/No account needed/)).toBeInTheDocument();
+      expect(screen.queryByText(/Needs sign-in/)).toBeNull();
+      unmount();
+    }
   });
 
   it("states the Kiro record honestly: hooks and agents are only configured", () => {

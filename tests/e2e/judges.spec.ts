@@ -38,8 +38,30 @@ for (const [name, size] of [
   });
 }
 
-test("a path step that needs sign-in leads to sign-in for a visitor", async ({ page }) => {
+test("a path step opens the public demo for a visitor, with no sign-in", async ({ page }) => {
   await page.goto("/judges/impossible-idea");
-  await page.getByRole("link", { name: "Open the discoveries" }).click();
-  await expect(page).toHaveURL(/\/sign-in/);
+  await page.getByRole("link", { name: "Open the sources" }).click();
+  await expect(page).toHaveURL(/\/judges\/demo\/reconcile\?path=impossible-idea#sources$/);
+  await expect(page.getByRole("heading", { name: "Two synthetic sources" })).toBeVisible();
+  await expect(page.getByRole("note").first()).toContainText(/fictional/i);
+});
+
+test("the demo stays honest when the server has not been seeded", async ({ page }) => {
+  // This stack is deliberately empty: no community exists, so nothing may be invented.
+  await page.goto("/judges/demo/discover?path=find-your-people");
+  await expect(page.getByRole("status")).toContainText("not here yet");
+  await expect(page.getByText("Demo profile")).toHaveCount(0);
+  await page.goto("/judges/demo/avatars");
+  await expect(page.locator("main img")).toHaveCount(0);
+  await expect(page.getByRole("status")).toBeVisible();
+  await page.goto("/judges/demo/people/mira_vale");
+  await expect(page.getByRole("status")).toContainText("not here yet");
+});
+
+test("unknown demo pages are real 404s and the demo front door opens the discoveries", async ({
+  page,
+}) => {
+  expect((await page.goto("/judges/demo/people/ghostwriter"))?.status()).toBe(404);
+  await page.goto("/judges/demo");
+  await expect(page).toHaveURL(/\/judges\/demo\/discover$/);
 });

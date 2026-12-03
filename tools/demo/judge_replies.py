@@ -225,3 +225,21 @@ PUBLIC_LABELS = {
     "Plans the work, improvises the play",
     "Hand-drawn maps",
 }
+
+DEFERRED_LABEL = "Slow, careful craft"  # left undecided on purpose: a visible open question
+PROMOTABLE = ("accept", "edit", "keep_multiple")
+
+
+def decision_for(kind: str, labels: set[str]) -> tuple[str, str | None, str | None]:
+    """The guest's decision about one reconciled group: (action, edited label, edited value).
+
+    One rule, used by the seed (to record the decision through the API) and by the public
+    walkthrough export (to show it), so the two can never disagree.
+    """
+    if DEFERRED_LABEL in labels:
+        return "defer", None, None
+    if kind == "variation":
+        return "keep_multiple", None, None
+    if kind == "contradiction":
+        return "edit", *EDITED_CONTRADICTION
+    return "accept", None, None

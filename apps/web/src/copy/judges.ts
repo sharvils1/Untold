@@ -1,9 +1,11 @@
 /**
- * The judge guide: six paths through the one real product. Data only. The pages render it.
+ * The judge guide: six paths through UNTOLD. Data only. The pages render it.
  *
  * Rules for editing this file:
- * - Every `app` and `public` step points at a screen that already exists. A test checks `repo`
- *   paths exist in the repository.
+ * - Every step stays inside the public, read-only judge demo (`demo`) or points at a repository file
+ *   (`repo`). No step may lead to a signed-in screen: the full product is entered only through the
+ *   explicit "Enter the full product" button.
+ * - A test checks `repo` paths exist and that every `demo` href is a real demo route.
  * - Claims about Kiro must match docs/kiro-usage/README.md ("Verified", "Configured", "Not used").
  * - Nobody here is a real person. The paths are inspired by what judging looks for, and say so.
  */
@@ -14,13 +16,13 @@ export const repoLink = (path: string) =>
 
 export const JUDGE_HANDLE = "mirror_guest";
 
-export type StepKind = "app" | "public" | "repo";
+export type StepKind = "demo" | "repo";
 
 export interface JudgeStep {
   title: string;
   text: string;
   kind: StepKind;
-  /** App route, public route, or repository path (no leading slash) for `repo`. */
+  /** `demo`: a route under /judges/demo (optionally with #anchor). `repo`: a repository path. */
   href: string;
   cta: string;
 }
@@ -43,6 +45,23 @@ export interface JudgePath {
   capabilities?: readonly Capability[];
 }
 
+/** The routes a `demo` step may use (everything under /judges/demo). */
+export const DEMO_ROUTES = [
+  "discover",
+  "reconcile",
+  "cards",
+  "avatars",
+  `people/${JUDGE_HANDLE}`,
+  "people/mira_vale",
+] as const;
+
+/** A demo step's link, carrying the path the judge came from so the pages can say so. */
+export function stepHref(step: JudgeStep, pathSlug: string): string {
+  if (step.kind === "repo") return repoLink(step.href);
+  const [route = "", hash] = step.href.split("#");
+  return `/judges/demo/${route}?path=${encodeURIComponent(pathSlug)}${hash ? `#${hash}` : ""}`;
+}
+
 export const judgeIntro = {
   eyebrow: "A guide for the judges",
   title: "Welcome, guest of the mirror.",
@@ -53,7 +72,7 @@ export const judgeIntro = {
   enterSignedIn: "Return to the product",
   choose: "Choose a path",
   guestNote:
-    "A demo guest account is ready, already walked through the whole journey. Its sign-in details come with the submission notes. You can also create your own account.",
+    "No account is needed. Every path opens a public, read-only demo built from a fictional community. When you want to try UNTOLD with your own identity, enter the full product.",
   honestTitle: "What you are looking at",
   honest: [
     {
@@ -65,8 +84,8 @@ export const judgeIntro = {
       text: "The guest's ChatGPT and Claude replies were written by us and say so in their evidence. UNTOLD never connects to either service.",
     },
     {
-      title: "The paths are not people.",
-      text: "They are inspired by what judging looks for. They do not represent any judge.",
+      title: "The demo is read-only.",
+      text: "You can look at everything and change nothing. The paths are inspired by what judging looks for. They do not represent any judge.",
     },
   ],
 } as const;
@@ -82,31 +101,31 @@ export const judgePaths: readonly JudgePath[] = [
     steps: [
       {
         title: "Read the two sources",
-        text: "Two submissions, one from ChatGPT and one from Claude, both labelled synthetic. Each statement shows its evidence and how it was proposed.",
-        kind: "app",
-        href: "/app/review",
-        cta: "Open the discoveries",
+        text: "Two submissions, one from ChatGPT and one from Claude, both labelled synthetic. Each statement shows its evidence and what the guest decided about it.",
+        kind: "demo",
+        href: "reconcile#sources",
+        cta: "Open the sources",
       },
       {
         title: "See agreement, variation and contradiction",
-        text: "Reconcile groups the statements. Look for the Planner against Improviser contradiction, the two different Hand-drawn maps, and the observations only one source made.",
-        kind: "app",
-        href: "/app/reconcile",
+        text: "The reconciliation engine groups the statements. Look for the Planner against Improviser contradiction, the two different Hand-drawn maps, and the observations only one source made.",
+        kind: "demo",
+        href: "reconcile#groups",
         cta: "Open the comparison",
       },
       {
         title: "Read the identity the guest decided on",
-        text: "Contradictions are resolved by a person, in their own words. Open any statement to see which sources support it and how it changed.",
-        kind: "app",
-        href: "/app/identity",
-        cta: "Open the identity",
+        text: "Contradictions are resolved by a person, in their own words. This is the public page the decisions produced.",
+        kind: "demo",
+        href: `people/${JUDGE_HANDLE}`,
+        cta: "Open the guest's page",
       },
       {
-        title: "Change something yourself",
-        text: "Edit a statement, reject one, or add your own. The identity is yours to change, and every change is kept in its history.",
-        kind: "app",
-        href: "/app/identity/versions",
-        cta: "See the versions",
+        title: "Meet the world around them",
+        text: "Other fictional people whose identities were written, not reconciled, for contrast.",
+        kind: "demo",
+        href: "discover",
+        cta: "Open the discoveries",
       },
     ],
     notice: [
@@ -121,42 +140,35 @@ export const judgePaths: readonly JudgePath[] = [
     lens: "User experience and design",
     tagline: "A mirror that waits for you, and a gentle voice at every step.",
     pitch:
-      "The Haunted Mirror is a launch theme, not a gimmick. It lives in design tokens and copy. Look at what happens when there is nothing to show yet: the empty states are written, not left blank.",
+      "The Haunted Mirror is a launch theme, not a gimmick. It lives in design tokens and copy. See the faces and cards it makes, the review the guest went through, and the finished reflection.",
     steps: [
       {
-        title: "Start at the mirror",
-        text: "The landing page, the arched mirror frame and the seven-step journey.",
-        kind: "public",
-        href: "/",
-        cta: "Open the mirror",
+        title: "Give the mirror a face",
+        text: "Portraits chosen by the demo people. Where there is none, the mirror shows an honest monogram, never a made-up picture.",
+        kind: "demo",
+        href: "avatars",
+        cta: "Open the avatar gallery",
       },
       {
-        title: "Meet the onboarding",
-        text: "Your name, a line about you and a few interests. Nothing else is asked.",
-        kind: "app",
-        href: "/app/onboarding",
-        cta: "Open onboarding",
+        title: "Meet the cards",
+        text: "Identity cards drawn from what each person confirmed and chose to publish.",
+        kind: "demo",
+        href: "cards",
+        cta: "Open the card showcase",
       },
       {
         title: "Review what was found",
-        text: "Confirm, edit or reject each discovery. Each one shows who proposed it.",
-        kind: "app",
-        href: "/app/review",
-        cta: "Review discoveries",
+        text: "Confirm, edit or reject each discovery. See what the guest decided, in their own words.",
+        kind: "demo",
+        href: "reconcile#sources",
+        cta: "See the review decisions",
       },
       {
-        title: "Give the mirror a face",
-        text: "Pick an archetype, a palette, a motif and a mood. The mirror shows exactly what will be sent before anything is.",
-        kind: "app",
-        href: "/app/studio/avatars",
-        cta: "Open the avatar studio",
-      },
-      {
-        title: "Meet your cards",
-        text: "Identity cards drawn from what you confirmed.",
-        kind: "app",
-        href: "/app/studio",
-        cta: "Open the studio",
+        title: "A finished reflection",
+        text: "The public page the guest chose to share.",
+        kind: "demo",
+        href: `people/${JUDGE_HANDLE}`,
+        cta: "Open the guest's page",
       },
     ],
     notice: [
@@ -171,35 +183,35 @@ export const judgePaths: readonly JudgePath[] = [
     lens: "Community",
     tagline: "Seventeen fictional people, found by who they are.",
     pitch:
-      "Discovery starts from published identity. Each person shown has a reason in plain words, such as a shared statement or a shared interest. Follow someone, ask to connect, or join a Circle.",
+      "Discovery starts from published identity. Each person shown has a reason in plain words, such as a shared statement or a shared interest. Then there are the Circles, public and private.",
     steps: [
       {
         title: "Discover",
-        text: "Each person comes with the reason they appear. Fictional people carry a Demo profile label.",
-        kind: "app",
-        href: "/app/discover",
-        cta: "Open Discover",
-      },
-      {
-        title: "Answer the requests",
-        text: "The guest has pending connection requests and notifications waiting.",
-        kind: "app",
-        href: "/app/people",
-        cta: "Open People",
+        text: "Each person comes with the reason they appear, read from what both published. Everyone carries a Demo profile label.",
+        kind: "demo",
+        href: "discover",
+        cta: "Open the discoveries",
       },
       {
         title: "Walk into a Circle",
-        text: "Public Circles open to anyone. Private ones ask the owner. The guest owns one with requests to answer.",
-        kind: "app",
-        href: "/app/circles",
-        cta: "Open Circles",
+        text: "Public Circles open to anyone. Private ones ask the owner. See who belongs to each.",
+        kind: "demo",
+        href: "discover#circles",
+        cta: "See the Circles",
       },
       {
         title: "Visit a public page",
-        text: "What a visitor sees without signing in. Private statements are absent.",
-        kind: "public",
-        href: "/u/mira_vale",
+        text: "What a visitor sees. Private statements are absent.",
+        kind: "demo",
+        href: "people/mira_vale",
         cta: "Open Mira Vale's page",
+      },
+      {
+        title: "See their cards",
+        text: "How people chose to express themselves.",
+        kind: "demo",
+        href: "cards",
+        cta: "Open the card showcase",
       },
     ],
     notice: [
@@ -216,6 +228,13 @@ export const judgePaths: readonly JudgePath[] = [
     pitch:
       "This path is deliberately plain. It separates what we observed working from what is merely present in the repository, using the project's own record.",
     steps: [
+      {
+        title: "The engine at work",
+        text: "The reconciliation, replayed from the seeded synthetic replies with the same deterministic engine the product runs.",
+        kind: "demo",
+        href: "reconcile#groups",
+        cta: "Open the replay",
+      },
       {
         title: "The honest record",
         text: "One table of capabilities: verified, configured, not used.",
@@ -309,31 +328,31 @@ export const judgePaths: readonly JudgePath[] = [
     steps: [
       {
         title: "Summon",
-        text: "Copy a prompt, paste the answer. There are no accounts to connect.",
-        kind: "app",
-        href: "/app/summon",
-        cta: "Open Summon",
+        text: "Copy a prompt, paste the answer. There are no accounts to connect. These are the two answers the guest pasted.",
+        kind: "demo",
+        href: "reconcile#sources",
+        cta: "See the two sources",
       },
       {
         title: "Reflect",
         text: "Where assistants agree, where one noticed, and where they differ, in plain words.",
-        kind: "app",
-        href: "/app/reconcile",
+        kind: "demo",
+        href: "reconcile#agreement",
         cta: "Open the comparison",
       },
       {
-        title: "Choose what to share",
-        text: "Preview exactly what visitors will see, then confirm. Nothing is public by accident.",
-        kind: "app",
-        href: "/app/publish",
-        cta: "Open Publish",
+        title: "Share only what you choose",
+        text: "What a visitor sees on a public page. Mira Vale also wrote a private note, and it is not there.",
+        kind: "demo",
+        href: "people/mira_vale",
+        cta: "See what a visitor sees",
       },
       {
-        title: "Leave whenever you like",
-        text: "Delete the account and everything with it, including images.",
-        kind: "app",
-        href: "/app/account",
-        cta: "Open Account",
+        title: "Find people",
+        text: "A reason you can read for every person who appears.",
+        kind: "demo",
+        href: "discover",
+        cta: "Open the discoveries",
       },
     ],
     notice: [
@@ -351,18 +370,25 @@ export const judgePaths: readonly JudgePath[] = [
       "This is a running system, not a mock-up. A Next.js app, a FastAPI service, Supabase for sign-in, storage and Postgres, and a hosted image model for artwork only. The guest's published page is a real output of that system, and the avatar studio calls a real image model whenever the server has a key.",
     steps: [
       {
+        title: "The public API's answer",
+        text: "A published profile, fetched live from the API when you open the page, with the list of fields the API sent.",
+        kind: "demo",
+        href: `people/${JUDGE_HANDLE}#payload`,
+        cta: "Open the guest's page",
+      },
+      {
+        title: "Portraits, served safely",
+        text: "Published avatars are streamed by the API. The private draft storage is never exposed.",
+        kind: "demo",
+        href: "avatars",
+        cta: "Open the avatar gallery",
+      },
+      {
         title: "The architecture",
         text: "A modular monolith: one API, one web app, one database.",
         kind: "repo",
         href: "docs/architecture/overview.md",
         cta: "Read the overview",
-      },
-      {
-        title: "A real public page",
-        text: "Built by an allowlist serializer. Private statements and evidence cannot appear.",
-        kind: "public",
-        href: "/u/mirror_guest",
-        cta: "Open the guest's page",
       },
       {
         title: "The privacy proof",

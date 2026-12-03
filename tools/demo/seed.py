@@ -36,9 +36,10 @@ from urllib.parse import urlparse
 
 import httpx
 from judge_replies import (
-    EDITED_CONTRADICTION,
+    PROMOTABLE,
     PUBLIC_LABELS,
     REVIEW,
+    decision_for,
     reply,
 )
 from people import (
@@ -53,7 +54,6 @@ from people import (
 
 LOCAL_PASSWORD = "demo-passw0rd-untold"  # local test stack only
 PHRASE = "DELETE MY ACCOUNT"
-PROMOTABLE = ("accept", "edit", "keep_multiple")
 
 
 class DemoSafetyError(RuntimeError):
@@ -297,16 +297,12 @@ class Seed:
         if all(c["discovery_status"] == "rejected" for c in claims):
             return
         labels = {c["label"] for c in claims}
-        kind = group["kind"]
-        body = {"run_id": run_id, "action": "accept", "expected_decision_id": None}
-        if "Slow, careful craft" in labels:
-            body["action"] = "defer"  # left undecided on purpose: a visible open question
-        elif kind == "variation":
-            body["action"] = "keep_multiple"
+        action, edit_label, edit_value = decision_for(group["kind"], labels)
+        body = {"run_id": run_id, "action": action, "expected_decision_id": None}
+        if action == "keep_multiple":
             body["chosen_discovery_ids"] = [c["discovery_id"] for c in claims]
-        elif kind == "contradiction":
-            body["action"] = "edit"
-            body["label"], body["value"] = EDITED_CONTRADICTION
+        elif action == "edit":
+            body["label"], body["value"] = edit_label, edit_value
         decided = self.call(
             token, "POST", f"/api/reconciliation/groups/{group['id']}/decisions", json=body
         ).json()

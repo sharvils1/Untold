@@ -11,3 +11,4 @@ tools
 .hypothesis
 next-env.d.ts
 README.md
+apps/web/src/copy/judge-demo.generated.json

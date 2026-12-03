@@ -13,7 +13,7 @@ import Link from "next/link";
 import {
   judgeIntro,
   judgePaths,
-  repoLink,
+  stepHref,
   type Capability,
   type JudgePath,
   type JudgeStep,
@@ -37,7 +37,12 @@ export function JudgeHero({ signedIn }: { signedIn: boolean }) {
             {judgeIntro.idea}
           </Text>
           <div className="flex flex-wrap items-center gap-3">
-            <ButtonLink href={enterHref(signedIn)} linkComponent={Link} size="lg">
+            <ButtonLink
+              href={enterHref(signedIn)}
+              linkComponent={Link}
+              size="lg"
+              data-full-product=""
+            >
               {signedIn ? judgeIntro.enterSignedIn : judgeIntro.enter}
             </ButtonLink>
             <ButtonLink href="#paths" variant="secondary" size="lg">
@@ -141,16 +146,12 @@ export function HonestStrip() {
   );
 }
 
-function stepLink(step: JudgeStep) {
-  if (step.kind === "repo") return { href: repoLink(step.href), external: true };
-  return { href: step.href, external: false };
-}
-
-export function StepList({ steps }: { steps: readonly JudgeStep[] }) {
+export function StepList({ steps, pathSlug }: { steps: readonly JudgeStep[]; pathSlug: string }) {
   return (
     <ol className="grid gap-4 md:grid-cols-2">
       {steps.map((step, index) => {
-        const { href, external } = stepLink(step);
+        const href = stepHref(step, pathSlug);
+        const external = step.kind === "repo";
         return (
           <li key={step.title}>
             <Card className="h-full">
@@ -165,11 +166,7 @@ export function StepList({ steps }: { steps: readonly JudgeStep[] }) {
                 {step.text}
               </Text>
               <p className="mt-3 text-xs text-muted">
-                {step.kind === "app"
-                  ? "Needs sign-in"
-                  : step.kind === "repo"
-                    ? "Opens the repository"
-                    : "Public page"}
+                {step.kind === "repo" ? "Opens the repository" : "Public demo, read-only"}
               </p>
               {external ? (
                 <a
@@ -247,19 +244,13 @@ export function PathBody({ path, signedIn }: { path: JudgePath; signedIn: boolea
                 {path.pitch}
               </Text>
             </Stack>
-            {!signedIn && path.steps.some((s) => s.kind === "app") ? (
-              <Card tone="raised" className="max-w-3xl">
-                <Text size="small">
-                  Steps marked &ldquo;Needs sign-in&rdquo; open the real product. Sign in with the
-                  demo guest account (details come with the submission notes), or create your own.
-                </Text>
-                <div className="mt-4">
-                  <ButtonLink href="/sign-in" linkComponent={Link} variant="secondary">
-                    Sign in
-                  </ButtonLink>
-                </div>
-              </Card>
-            ) : null}
+            <Card tone="raised" className="max-w-3xl">
+              <Text size="small">
+                No account needed. Every step below opens a public, read-only demo made from a
+                fictional community, and nothing in it can be changed. When you want to try UNTOLD
+                with your own identity, enter the full product at the end.
+              </Text>
+            </Card>
           </Stack>
         </Container>
       </Section>
@@ -268,7 +259,7 @@ export function PathBody({ path, signedIn }: { path: JudgePath; signedIn: boolea
           <Heading id="steps-title" size="heading" className="mb-8">
             Walk it in this order
           </Heading>
-          <StepList steps={path.steps} />
+          <StepList steps={path.steps} pathSlug={path.slug} />
         </Container>
       </Section>
       <Section className="pt-0 sm:pt-0" aria-labelledby="notice-title">
@@ -306,7 +297,7 @@ export function PathBody({ path, signedIn }: { path: JudgePath; signedIn: boolea
       ) : null}
       <Section>
         <Container className="flex flex-wrap items-center justify-between gap-4">
-          <ButtonLink href={enterHref(signedIn)} linkComponent={Link}>
+          <ButtonLink href={enterHref(signedIn)} linkComponent={Link} data-full-product="">
             {signedIn ? judgeIntro.enterSignedIn : judgeIntro.enter}
           </ButtonLink>
           <Link

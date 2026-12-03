@@ -8,8 +8,10 @@ Public checks need no credentials. The judge checks sign in as the judge account
 """
 
 import argparse
+import json
 import os
 import sys
+from pathlib import Path
 
 import httpx
 from people import ALL_PEOPLE, CIRCLES, JUDGE
@@ -81,6 +83,18 @@ def main() -> int:
                 str(sorted(kinds)),
             )
             check("reconciliation is current", rec["stale"] is False)
+            published = json.loads(
+                (
+                    Path(__file__).resolve().parents[2]
+                    / "apps/web/src/copy/judge-demo.generated.json"
+                ).read_text(encoding="utf-8")
+            )["summary"]
+            live = {k: rec["summary"][k] for k in published}
+            check(
+                "the public walkthrough matches the live reconciliation",
+                live == published,
+                f"live={live} walkthrough={published}",
+            )
             attrs = get("/api/identity")["attributes"]
             vis = {x["visibility"] for x in attrs}
             check("identity has private and public statements", {"private", "public"} <= vis)
