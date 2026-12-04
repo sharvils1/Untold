@@ -2,6 +2,7 @@ import { Container, Eyebrow, Heading, Section, Stack, Text } from "@untold/ui";
 import Link from "next/link";
 import { CardView } from "@/components/studio/CardView";
 import { DemoBadge } from "@/components/DemoBadge";
+import { PortraitImage } from "@/components/judge-demo/PortraitImage";
 import { publicCopy } from "@/copy/public";
 import type { PublicProfileBody } from "@/lib/api/types";
 import { toRenderable } from "@/lib/public/card";
@@ -32,6 +33,7 @@ export function PublicProfileView({
   preview = false,
   cta,
   demo = readDemoFlags(),
+  artwork,
 }: {
   profile: PublicProfileBody;
   avatarSrc?: string;
@@ -41,6 +43,8 @@ export function PublicProfileView({
   cta?: boolean;
   /** Demo labels; read from the environment unless a test passes them. */
   demo?: DemoFlags;
+  /** Judge demo only: pre-made artwork for a fictional person, with its label. */
+  artwork?: { src: string; alt: string; caption: string };
 }) {
   const demoPerson = isDemoPerson(profile.handle ?? "", demo);
   const name = profile.display_name ?? `@${profile.handle}`;
@@ -63,7 +67,14 @@ export function PublicProfileView({
                 className="absolute -inset-6 -z-10 rounded-full bg-purple/40 blur-3xl"
               />
               <div className="size-44 overflow-hidden rounded-t-[999px] rounded-b-[2rem] border-2 border-accent/70 bg-linear-to-b from-surface-raised to-bg-deep shadow-[0_0_0_6px_var(--bg),0_0_0_7px_var(--border-strong),0_30px_80px_-20px_var(--purple)] sm:size-56">
-                {showAvatar ? (
+                {artwork ? (
+                  <PortraitImage
+                    src={artwork.src}
+                    alt={artwork.alt}
+                    size={224}
+                    initial={name.replace(/^@/, "").charAt(0).toUpperCase()}
+                  />
+                ) : showAvatar ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={avatarSrc}
@@ -82,7 +93,12 @@ export function PublicProfileView({
                 )}
               </div>
             </div>
-            {showAvatar && demo.placeholderAvatars ? (
+            {artwork ? (
+              <Text tone="muted" size="small" data-testid="artwork-caption">
+                {artwork.caption}
+              </Text>
+            ) : null}
+            {!artwork && showAvatar && demo.placeholderAvatars ? (
               <Text tone="muted" size="small">
                 {demoCopy.placeholderAvatar}
               </Text>

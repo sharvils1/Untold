@@ -84,6 +84,21 @@ export const demoCopy = {
     title: "The demo world is not here yet",
     body: "This server has not been seeded with the fictional community, so there is nothing honest to show. Nothing is made up to fill the space.",
   },
+  notInSample: {
+    title: "This person is not in the sample community",
+    body: "This fictional person is not published on this server, and they are not one of the bundled sample profiles either. The people you can open are on the discoveries page, and the Costume Showcase links to six of them.",
+  },
+  showcase: {
+    eyebrow: "Haunted Mirror costume contest",
+    title: "Halloween Costume Showcase",
+    lead: "Everyone in the mirror has an identity of their own, and an identity can wear a costume. Six fictional people stepped in as a character each. Open a profile to see who is behind the costume.",
+    honesty:
+      "The six portraits are pre-made Halloween artwork, kept in this app as image files. They were not produced by the live UNTOLD avatar pipeline for this page, and they show no real person, including no judge. Each character belongs to a fictional demo profile.",
+  },
+  sampleBadge: "Bundled sample",
+  sampleBadgeTitle: "Bundled with the app and shown read-only. Not fetched from the live API.",
+  fixtureNotice:
+    "Sample community. The live demo API has not published some or all of these fictional people, so the missing ones are bundled with the app and shown read-only, each marked Bundled sample. Bundled profiles were not fetched from the API. Every person here is made up; there is no real user data, no private statement and no source evidence.",
   unavailable: {
     title: "The mirror is clouded",
     body: "The public profiles could not be loaded right now. Try again in a moment.",

@@ -2,11 +2,12 @@ import { Container, Heading, Section, Text } from "@untold/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DemoFrame } from "@/components/judge-demo/DemoParts";
+import { DemoFrame, FixtureNotice } from "@/components/judge-demo/DemoParts";
 import { PublicProfileView } from "@/components/public/PublicProfileView";
 import { demoCopy, judgeDemo, lensFor } from "@/copy/judge-demo";
 import { readDemoFlags } from "@/lib/demo";
 import { demoHref, displayName, isDemoHandle, loadDemoPerson } from "@/lib/judge/demo-world";
+import { HALLOWEEN_LABEL, halloweenFor } from "@/lib/judge/halloween";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +35,7 @@ export default async function DemoPersonPage({ params, searchParams }: Props) {
   const flags = readDemoFlags();
 
   if (result.status !== "ok") {
-    const copy = result.status === "unavailable" ? demoCopy.unavailable : demoCopy.notSeeded;
+    const copy = demoCopy.notInSample;
     return (
       <DemoFrame path={slug}>
         <Section>
@@ -52,6 +53,9 @@ export default async function DemoPersonPage({ params, searchParams }: Props) {
               <Link href={demoHref("discover", slug)} className={`mt-3 ${link}`}>
                 Back to the discoveries
               </Link>
+              <Link href={demoHref("discover#costume-showcase", slug)} className={`ml-4 ${link}`}>
+                Open the Costume Showcase
+              </Link>
             </div>
           </Container>
         </Section>
@@ -60,16 +64,28 @@ export default async function DemoPersonPage({ params, searchParams }: Props) {
   }
 
   const { profile } = result;
+  const fromFixture = result.source === "fixture";
+  const art = halloweenFor(profile.handle);
   const isGuest = handle.toLowerCase() === judgeDemo.judge_handle;
   const keptPrivate = judgeDemo.groups.filter((g) => g.outcome === "private").length;
   const fields = Object.keys(profile).sort();
   return (
     <DemoFrame path={slug}>
+      {fromFixture ? <FixtureNotice /> : null}
       {/* The demo label is always on here, whatever the deployment's flags say. */}
       <PublicProfileView
         profile={profile}
         avatarSrc={profile.has_avatar ? `/u/${profile.handle}/avatar` : undefined}
         cta={false}
+        artwork={
+          art
+            ? {
+                src: art.image,
+                alt: art.alt,
+                caption: `${art.character}. ${HALLOWEEN_LABEL}, not made by the live avatar pipeline.`,
+              }
+            : undefined
+        }
         demo={{ seeded: true, placeholderAvatars: flags.placeholderAvatars }}
       />
       <Section id="payload" aria-labelledby="payload-title" className="scroll-mt-20 pt-0 sm:pt-0">
@@ -79,12 +95,14 @@ export default async function DemoPersonPage({ params, searchParams }: Props) {
               What this page is built from
             </Heading>
             <Text size="small" tone="muted">
-              The public API sent exactly these fields, with no credentials: {fields.join(", ")}.{" "}
-              {profile.attributes.length} statements, {profile.cards.length} cards and{" "}
-              {profile.interests.length} interests. Private statements, source evidence and contact
-              details are not part of the response.
+              {fromFixture
+                ? "This sample profile is bundled with the app and was not fetched from the live API. It has these fields: "
+                : "The public API sent exactly these fields, with no credentials: "}
+              {fields.join(", ")}. {profile.attributes.length} statements, {profile.cards.length}{" "}
+              cards and {profile.interests.length} interests. Private statements, source evidence
+              and contact details are not part of the response.
             </Text>
-            {isGuest ? (
+            {isGuest && !fromFixture ? (
               <Text size="small" tone="muted">
                 In the reconciliation replay, {keptPrivate} statements the guest added to their
                 identity were kept private. They are not on this page.{" "}

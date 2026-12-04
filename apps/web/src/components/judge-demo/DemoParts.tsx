@@ -5,7 +5,8 @@ import { DemoBadge } from "@/components/DemoBadge";
 import { demoCopy } from "@/copy/judge-demo";
 import { findPath } from "@/copy/judges";
 import type { PublicProfileBody } from "@/lib/api/types";
-import { demoHref, displayName, type DemoWorld } from "@/lib/judge/demo-world";
+import { demoHref, displayName, type DemoSource, type DemoWorld } from "@/lib/judge/demo-world";
+import { HALLOWEEN_LABEL, halloweenFor } from "@/lib/judge/halloween";
 import { PortraitImage } from "./PortraitImage";
 
 const link =
@@ -128,6 +129,23 @@ export function DemoWorldState({ world }: { world: DemoWorld }) {
   );
 }
 
+/** Says plainly that these people are bundled sample content, not read from the live API. */
+export function FixtureNotice() {
+  return (
+    <Section className="pb-4 pt-0 sm:pt-0">
+      <Container>
+        <div
+          role="note"
+          data-testid="fixture-notice"
+          className="max-w-3xl rounded-card border border-accent-2 bg-surface p-4"
+        >
+          <Text size="small">{demoCopy.fixtureNotice}</Text>
+        </div>
+      </Container>
+    </Section>
+  );
+}
+
 export function Portrait({
   profile,
   size = "md",
@@ -136,12 +154,20 @@ export function Portrait({
   size?: "md" | "lg";
 }) {
   const name = displayName(profile);
+  const art = halloweenFor(profile.handle);
   const box = size === "lg" ? "size-24" : "size-14";
   return (
     <div
       className={`${box} shrink-0 overflow-hidden rounded-t-[999px] rounded-b-lg border border-accent/70 bg-surface-raised`}
     >
-      {profile.has_avatar ? (
+      {art ? (
+        <PortraitImage
+          src={art.image}
+          alt={art.alt}
+          size={size === "lg" ? 96 : 56}
+          initial={name.replace(/^@/, "").charAt(0).toUpperCase()}
+        />
+      ) : profile.has_avatar ? (
         <PortraitImage
           src={`/u/${profile.handle}/avatar`}
           alt={`Portrait chosen by ${name}`}
@@ -165,12 +191,15 @@ export function PersonTile({
   profile,
   path,
   reasons = [],
+  source = "api",
 }: {
   profile: PublicProfileBody;
   path: string | null;
   reasons?: string[];
+  source?: DemoSource;
 }) {
   const name = displayName(profile);
+  const art = halloweenFor(profile.handle);
   return (
     <li className="rounded-card border border-border bg-surface p-5">
       <div className="flex items-center gap-4">
@@ -183,7 +212,23 @@ export function PersonTile({
             {name}
           </Link>
           <p className="truncate text-sm text-muted">@{profile.handle}</p>
-          <DemoBadge />
+          <div className="flex flex-wrap items-center gap-2">
+            <DemoBadge />
+            {source === "fixture" ? (
+              <span
+                title={demoCopy.sampleBadgeTitle}
+                className="inline-flex items-center rounded-pill border border-accent-2 px-2 py-0.5 text-xs text-muted"
+              >
+                {demoCopy.sampleBadge}
+                <span className="sr-only">: {demoCopy.sampleBadgeTitle}</span>
+              </span>
+            ) : null}
+          </div>
+          {art ? (
+            <p className="mt-1 text-xs text-muted">
+              {art.character}. {HALLOWEEN_LABEL}.
+            </p>
+          ) : null}
         </div>
       </div>
       {profile.introduction ? (

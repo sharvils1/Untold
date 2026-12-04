@@ -10,6 +10,8 @@ import {
   Text,
 } from "@untold/ui";
 import Link from "next/link";
+import { PortraitImage } from "@/components/judge-demo/PortraitImage";
+import { HALLOWEEN_CHARACTERS, HALLOWEEN_LABEL } from "@/lib/judge/halloween";
 import {
   judgeIntro,
   judgePaths,
@@ -49,6 +51,12 @@ export function JudgeHero({ signedIn }: { signedIn: boolean }) {
               {judgeIntro.choose}
             </ButtonLink>
           </div>
+          <Link
+            href="/judges/demo/discover#costume-showcase"
+            className="inline-flex min-h-11 w-fit items-center text-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            Or meet the six Halloween costumes
+          </Link>
         </Stack>
         <MirrorFrame className="mx-auto w-full max-w-sm">
           <div className="flex min-h-[22rem] flex-col items-center justify-end gap-4 px-8 pb-12 pt-24 text-center">
@@ -67,6 +75,55 @@ export function JudgeHero({ signedIn }: { signedIn: boolean }) {
             </Text>
           </div>
         </MirrorFrame>
+      </Container>
+    </Section>
+  );
+}
+
+/** A doorway from the landing page to the Halloween Costume Showcase in the public demo. */
+export function CostumeTeaser() {
+  return (
+    <Section aria-labelledby="costume-teaser-title" className="py-8 sm:py-12">
+      <Container>
+        <div className="grid items-center gap-6 rounded-card border border-accent/60 bg-linear-to-r from-surface-raised to-bg-deep p-6 sm:p-8 lg:grid-cols-[1.2fr_1fr]">
+          <Stack gap="sm">
+            <Eyebrow>Haunted Mirror costume contest</Eyebrow>
+            <Heading as="h2" size="heading" id="costume-teaser-title">
+              Meet six costumes from the mirror
+            </Heading>
+            <Text tone="muted">
+              Every person has an identity of their own, and an identity can wear a costume. Open
+              the showcase, then step into a fictional profile. No account needed.
+            </Text>
+            <div>
+              <ButtonLink
+                href="/judges/demo/discover#costume-showcase"
+                linkComponent={Link}
+                variant="secondary"
+              >
+                Open the Costume Showcase
+              </ButtonLink>
+            </div>
+            <Text tone="muted" size="small">
+              {HALLOWEEN_LABEL}. Fictional characters, not the judges.
+            </Text>
+          </Stack>
+          <ul aria-label="The six costume characters" className="grid grid-cols-3 gap-3">
+            {HALLOWEEN_CHARACTERS.map((x) => (
+              <li key={x.key}>
+                <div className="aspect-square overflow-hidden rounded-t-[999px] rounded-b-xl border border-accent/70 bg-surface-raised">
+                  <PortraitImage
+                    src={x.image}
+                    alt={`${x.character} costume`}
+                    size={160}
+                    initial={x.person.charAt(0).toUpperCase()}
+                  />
+                </div>
+                <p className="mt-1 text-center text-xs text-muted">{x.character}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
       </Container>
     </Section>
   );

@@ -1,7 +1,8 @@
 import { Container, Heading, Section, Text } from "@untold/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DemoFrame, DemoHeader, DemoWorldState } from "@/components/judge-demo/DemoParts";
+import { CostumeShowcase } from "@/components/judge-demo/CostumeShowcase";
+import { DemoFrame, DemoHeader } from "@/components/judge-demo/DemoParts";
 import { PortraitImage } from "@/components/judge-demo/PortraitImage";
 import { lensFor } from "@/copy/judge-demo";
 import { demoCopy as flagsCopy, readDemoFlags } from "@/lib/demo";
@@ -29,8 +30,24 @@ export default async function DemoAvatarsPage({
         title="Portraits in the mirror"
         lead="A portrait appears here only if its fictional owner generated one and chose to publish it. You can look at them, and nothing on these pages can make a new one."
       />
+      <CostumeShowcase path={slug} />
       {world.people.length === 0 ? (
-        <DemoWorldState world={world} />
+        <Section className="pt-0 sm:pt-0">
+          <Container>
+            <div
+              role="status"
+              className="max-w-2xl rounded-card border border-border bg-surface p-6"
+            >
+              <Heading as="h2" size="subheading">
+                No portraits have been published here yet
+              </Heading>
+              <Text tone="muted" className="mt-2">
+                The public API has no published demo portraits right now. The costume artwork above
+                is pre-made and does not come from it.
+              </Text>
+            </div>
+          </Container>
+        </Section>
       ) : (
         <Section className="pt-0 sm:pt-0">
           <Container>

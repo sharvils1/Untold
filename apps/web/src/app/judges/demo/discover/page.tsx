@@ -1,17 +1,19 @@
 import { Container, Heading, Section, Text } from "@untold/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CostumeShowcase } from "@/components/judge-demo/CostumeShowcase";
 import {
   DemoFrame,
   DemoHeader,
   DemoWorldState,
+  FixtureNotice,
   PersonTile,
 } from "@/components/judge-demo/DemoParts";
 import { judgeDemo, lensFor } from "@/copy/judge-demo";
 import {
   demoHref,
   displayName,
-  loadDemoWorld,
+  loadDemoCommunity,
   reasonsFor,
   threads,
   type DemoPerson,
@@ -32,7 +34,8 @@ export default async function DemoDiscoverPage({
   searchParams: Promise<{ path?: string | string[] }>;
 }) {
   const { slug, lens } = lensFor((await searchParams).path);
-  const world = await loadDemoWorld();
+  const world = await loadDemoCommunity();
+  const fromFixture = world.source !== "api";
   const byHandle = new Map(world.people.map((p) => [p.handle, p]));
   const perspective = byHandle.get(lens.perspective)?.profile;
   const featured = lens.featured.flatMap((h) => byHandle.get(h) ?? []);
@@ -53,6 +56,8 @@ export default async function DemoDiscoverPage({
         title={lens.discoverTitle}
         lead={lens.discoverLead}
       />
+      <CostumeShowcase path={slug} />
+      {fromFixture ? <FixtureNotice /> : null}
       {world.people.length === 0 ? (
         <DemoWorldState world={world} />
       ) : (
@@ -70,6 +75,7 @@ export default async function DemoDiscoverPage({
                       profile={p.profile}
                       path={slug}
                       reasons={reasons(p)}
+                      source={p.source}
                     />
                   ))}
                 </ul>
@@ -88,7 +94,13 @@ export default async function DemoDiscoverPage({
               ) : null}
               <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {rest.map((p) => (
-                  <PersonTile key={p.handle} profile={p.profile} path={slug} reasons={reasons(p)} />
+                  <PersonTile
+                    key={p.handle}
+                    profile={p.profile}
+                    path={slug}
+                    reasons={reasons(p)}
+                    source={p.source}
+                  />
                 ))}
               </ul>
               {world.absent.length > 0 ? (
@@ -132,7 +144,7 @@ export default async function DemoDiscoverPage({
           ) : null}
         </>
       )}
-      {world.people.length > 0 ? (
+      {world.people.length > 0 && !fromFixture ? (
         <Section className="pt-0 sm:pt-0" id="circles" aria-labelledby="circles-title">
           <Container>
             <Heading as="h2" size="heading" id="circles-title" className="scroll-mt-20">

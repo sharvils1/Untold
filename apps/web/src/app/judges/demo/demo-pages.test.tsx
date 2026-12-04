@@ -152,21 +152,24 @@ describe("curated discoveries", () => {
     expect(hrefs().some((h) => h.includes("not-a-path"))).toBe(false);
   });
 
-  it("is honest when nothing is seeded, and invents nothing", async () => {
+  it("falls back to the labelled static community when nothing is seeded", async () => {
     state.mode = "unseeded";
     render(await DiscoverPage({ searchParams: q(undefined) }));
-    expect(screen.getByRole("status")).toHaveTextContent(/not here yet/);
-    expect(screen.queryByText("Demo profile")).toBeNull();
+    expect(screen.getByTestId("fixture-notice")).toHaveTextContent(/not fetched from the API/);
+    expect(screen.getAllByText("Demo profile").length).toBeGreaterThanOrEqual(6);
     expect(screen.queryByText("Lantern Readers")).toBeNull();
   });
-
-  it("says so when the API cannot be reached", async () => {
+  it("falls back to the labelled static community when the API cannot be reached", async () => {
     state.mode = "down";
     render(await DiscoverPage({ searchParams: q(undefined) }));
-    expect(screen.getByRole("status")).toHaveTextContent(/clouded/);
+    expect(screen.getByTestId("fixture-notice")).toBeInTheDocument();
+    expect(screen.queryByText(/clouded/)).toBeNull();
+  });
+  it("does not show the fixture notice when the API has the people", async () => {
+    render(await DiscoverPage({ searchParams: q(undefined) }));
+    expect(screen.queryByTestId("fixture-notice")).toBeNull();
   });
 });
-
 describe("only fictional people can appear", () => {
   it("requests only allowlisted handles", async () => {
     render(await DiscoverPage({ searchParams: q(undefined) }));
@@ -177,8 +180,10 @@ describe("only fictional people can appear", () => {
   it("never shows a real person who claimed a demo handle", async () => {
     state.mode = "squatter";
     const { container } = render(await DiscoverPage({ searchParams: q(undefined) }));
-    expect(container.textContent).not.toMatch(/Real Person|real person|Real secret|Music/);
-    expect(screen.getByRole("status")).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(
+      /Real Person|Real secret|Real data|who happened to pick/,
+    );
+    expect(screen.getByTestId("fixture-notice")).toBeInTheDocument();
   });
 
   it("answers a squatted person's page as absent, not as a fictional person", async () => {
@@ -190,7 +195,7 @@ describe("only fictional people can appear", () => {
       }),
     );
     expect(container.textContent).not.toMatch(/Real Person|Real secret/);
-    expect(screen.getByRole("status")).toHaveTextContent(/not here yet/);
+    expect(screen.getByRole("status")).toHaveTextContent(/not in the sample community/);
   });
 
   it("is a 404 for any handle that is not a demo person, and never fetches it", async () => {
@@ -284,7 +289,9 @@ describe("card showcase and avatar gallery", () => {
 
   it("shows an image only for people with a published portrait, from the public avatar route", async () => {
     render(await AvatarsPage({ searchParams: q(undefined) }));
-    const imgs = [...document.querySelectorAll("img")];
+    const imgs = [...document.querySelectorAll("img")].filter(
+      (i) => !i.getAttribute("src")!.startsWith("/demo/halloween/"),
+    );
     expect(imgs.map((i) => i.getAttribute("src")).sort()).toEqual(
       AVATAR_HANDLES.map((h) => `/u/${h}/avatar`).sort(),
     );
@@ -296,7 +303,7 @@ describe("card showcase and avatar gallery", () => {
   it("keeps honest placeholders when no portrait has been published", async () => {
     state.mode = "unseeded";
     render(await AvatarsPage({ searchParams: q(undefined) }));
-    expect(document.querySelectorAll("img")).toHaveLength(0);
+    expect(document.querySelectorAll('img[src^="/u/"]')).toHaveLength(0);
     expect(screen.getByRole("status")).toBeInTheDocument();
   });
 

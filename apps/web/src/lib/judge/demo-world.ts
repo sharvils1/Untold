@@ -15,6 +15,7 @@ import { cache } from "react";
 import { getPublicProfile } from "@/lib/api/public";
 import type { PublicProfileBody } from "@/lib/api/types";
 import { DEMO_HANDLES } from "@/lib/demo";
+import { FIXTURE_PEOPLE } from "./demo-fixture";
 
 export const DEMO_MARKER = "Demo account.";
 
@@ -33,12 +34,20 @@ export const CATEGORY_LABEL: Record<string, string> = {
 export interface DemoPerson {
   handle: string;
   profile: PublicProfileBody;
+  source: DemoSource;
 }
 
 export type DemoLoad =
-  { status: "ok"; profile: PublicProfileBody } | { status: "absent" } | { status: "unavailable" };
+  | { status: "ok"; profile: PublicProfileBody; source: DemoSource }
+  | { status: "absent" }
+  | { status: "unavailable" };
+
+/** Where a demo profile came from: the live public API, or the bundled static fixture. */
+export type DemoSource = "api" | "fixture";
 
 export interface DemoWorld {
+  /** "mixed" when the API supplied some people and the bundled fixture filled the rest. */
+  source: DemoSource | "mixed";
   people: DemoPerson[];
   /** Allowlisted handles that are not published (or not demo accounts) on this server. */
   absent: string[];
@@ -50,30 +59,63 @@ export function isDemoHandle(handle: string): boolean {
   return DEMO_HANDLES.includes(handle.toLowerCase());
 }
 
-export const loadDemoPerson = cache(async (handle: string): Promise<DemoLoad> => {
+const fetchApiPerson = cache(async (handle: string): Promise<DemoLoad> => {
   if (!isDemoHandle(handle)) return { status: "absent" };
   const result = await getPublicProfile(handle.toLowerCase());
   if (result.status === "unavailable") return { status: "unavailable" };
   if (result.status !== "ok") return { status: "absent" };
   if (!result.profile.introduction?.startsWith(DEMO_MARKER)) return { status: "absent" };
-  return { status: "ok", profile: result.profile };
+  return { status: "ok", profile: result.profile, source: "api" };
 });
 
+/**
+ * Reads the API only. Cards and avatar pages use this: they need real published cards and
+ * portraits, so they show an honest empty state rather than the fixture.
+ */
 export const loadDemoWorld = cache(async (): Promise<DemoWorld> => {
   const loaded = await Promise.all(
-    DEMO_HANDLES.map(async (handle) => [handle, await loadDemoPerson(handle)] as const),
+    DEMO_HANDLES.map(async (handle) => [handle, await fetchApiPerson(handle)] as const),
   );
   const people: DemoPerson[] = [];
   const absent: string[] = [];
   let unavailable = false;
   for (const [handle, result] of loaded) {
-    if (result.status === "ok") people.push({ handle, profile: result.profile });
+    if (result.status === "ok") people.push({ handle, profile: result.profile, source: "api" });
     else {
       absent.push(handle);
       if (result.status === "unavailable") unavailable = true;
     }
   }
-  return { people, absent, unavailable };
+  return { source: "api", people, absent, unavailable };
+});
+
+/**
+ * API first, then the bundled fictional fixture for any allowlisted handle the API did not supply
+ * as a demo account (unseeded, unreachable, or held by a real user). Each person carries its own
+ * `source`; `world.source` summarises. Only allowlisted fixture handles are ever added, so no
+ * arbitrary or real user can appear.
+ */
+export const loadDemoCommunity = cache(async (): Promise<DemoWorld> => {
+  const world = await loadDemoWorld();
+  const have = new Set(world.people.map((p) => p.handle));
+  const fill = FIXTURE_PEOPLE.filter((p) => isDemoHandle(p.handle) && !have.has(p.handle));
+  if (fill.length === 0) return world;
+  const filled = new Set(fill.map((p) => p.handle));
+  const order = (h: string) => DEMO_HANDLES.indexOf(h);
+  const people = [...world.people, ...fill].sort((a, b) => order(a.handle) - order(b.handle));
+  return {
+    source: world.people.length === 0 ? "fixture" : "mixed",
+    people,
+    absent: world.absent.filter((h) => !filled.has(h)),
+    unavailable: false,
+  };
+});
+
+export const loadDemoPerson = cache(async (handle: string): Promise<DemoLoad> => {
+  const viaApi = await fetchApiPerson(handle);
+  if (viaApi.status === "ok" || !isDemoHandle(handle)) return viaApi;
+  const found = FIXTURE_PEOPLE.find((p) => p.handle === handle.toLowerCase());
+  return found ? { status: "ok", profile: found.profile, source: "fixture" } : viaApi;
 });
 
 export function displayName(profile: PublicProfileBody): string {

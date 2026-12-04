@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 const signedIn = vi.hoisted(() => ({ value: false }));
@@ -59,6 +59,37 @@ describe("judge landing", () => {
         `/judges/${p.slug}`,
       );
     }
+  });
+});
+
+describe("judge landing: costume showcase", () => {
+  it("offers the showcase before the paths, links into the demo, and labels the artwork", async () => {
+    render(await JudgesPage());
+    const region = within(
+      screen.getByRole("region", { name: "Meet six costumes from the mirror" }),
+    );
+    expect(region.getByRole("link", { name: "Open the Costume Showcase" })).toHaveAttribute(
+      "href",
+      "/judges/demo/discover#costume-showcase",
+    );
+    expect(region.getAllByRole("listitem")).toHaveLength(6);
+    // Also reachable from the hero, above the fold.
+    expect(
+      screen.getByRole("link", { name: "Or meet the six Halloween costumes" }),
+    ).toHaveAttribute("href", "/judges/demo/discover#costume-showcase");
+    expect(region.getByText(/Pre-generated Halloween demo artwork/)).toBeInTheDocument();
+    expect(region.getByText(/not the judges/)).toBeInTheDocument();
+    const teaser = screen.getByRole("region", { name: "Meet six costumes from the mirror" });
+    const paths = screen.getByRole("region", { name: /Choose how to walk through/ });
+    expect(teaser.compareDocumentPosition(paths) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+  it("falls back to a monogram for a missing portrait", async () => {
+    render(await JudgesPage());
+    const region = within(
+      screen.getByRole("region", { name: "Meet six costumes from the mirror" }),
+    );
+    for (const img of region.getAllByRole("img")) fireEvent.error(img);
+    expect(region.getAllByRole("img", { name: "No portrait available" })).toHaveLength(6);
   });
 });
 

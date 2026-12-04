@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HonestStrip, JudgeHero, PathGrid } from "@/components/judges/JudgeSections";
+import { CostumeTeaser, HonestStrip, JudgeHero, PathGrid } from "@/components/judges/JudgeSections";
 import { isSignedIn } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
@@ -12,6 +12,7 @@ export default async function JudgesPage() {
   return (
     <>
       <JudgeHero signedIn={signedIn} />
+      <CostumeTeaser />
       <PathGrid />
       <HonestStrip />
     </>
